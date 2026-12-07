@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Coast Events</title>
+<meta name="claude:search" content="A website for a Brevard County, Florida events guide. Visitors browse upcoming live music by day, city and venue, plus weekly trivia, karaoke and bingo nights and happy hours, and can submit an event. Night-sky beach illustration with a rocket trail, bright blue and orange brand colours, schedule-style listings with large times.">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Live music, trivia, karaoke, bingo and happy hours across Brevard County, Florida. Updated every Friday.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-local, upbeat but useful: a gig guide people check on Friday
+   IDEA a launch-night beach schedule: the big board of what's on, times hanging like a departures list
+   PICTURE night beach band: rocket trail arcing over the Atlantic, waves, palms, launch tower on the horizon
+   COLOUR brand blue #0047e6 dominant, deep night #081b45 support, rocket orange #ff7a1a accent; white ground
+   TYPE Fraunces 800 (echoes the logo's serif) + Manrope
+   LAYOUT nav; picture band ~30% with title + live counts in its sky; then the list; phone stacks title, picture, filters, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06142f);--ink:light-dark(#0b1633,#eef3ff);--mute:light-dark(#4c5a78,#a9b6d6);--line:light-dark(#dde4f2,#1c2f5c);--card:light-dark(#f3f6fd,#0b1f47);--blue:light-dark(#0047e6,#5b8cff);--night:#081b45;--orange:#ff7a1a;--ochip:light-dark(#fff0e4,#3a2412)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}
+a{color:var(--blue)}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;font:800 15px Manrope,sans-serif;cursor:pointer;text-decoration:none}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--night);color:#fff}
+.nav .wrap{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:800 18px Fraunces,Georgia,serif;margin-right:auto}
+.brand img{width:44px;height:44px;border-radius:10px;background:#fff;object-fit:contain;padding:2px}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links a{color:#d7e2ff;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px}
+.links a:hover{background:#ffffff1a;color:#fff}
+.links .btn{background:var(--orange);color:#1b0d00;padding:0 16px}
+@media(max-width:760px){.links{width:100%;overflow-x:auto;flex-wrap:nowrap}.links a{flex:none}}
+</style>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#top"><img src="assets/logo-sm.png" alt="">Space Coast Events</a>
+  <div class="links">
+    <a href="#music">Live music</a><a href="#games">Trivia, karaoke &amp; bingo</a><a href="#happy">Happy hours</a><a href="#how">How it works</a><a class="btn" href="#submit">Submit an event</a>
+  </div>
+</div></nav>
+
+<style>
+.hero{position:relative;background:var(--night);color:#fff;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 48px;align-items:center;padding:clamp(36px,5vw,64px) max(5vw,16px) clamp(120px,11vw,160px)}
+.hero h1{font-size:clamp(36px,5.4vw,64px);max-width:17ch}
+.hero h1,.hero p,.stats{text-shadow:0 2px 14px #061436}
+.hero p{max-width:46ch;color:#d7e2ff;font-size:17px;margin:14px 0 22px}
+.stats{display:flex;gap:clamp(18px,3vw,40px);flex-wrap:wrap;margin-bottom:22px}
+.stats b{display:block;font:800 clamp(30px,3.6vw,42px)/1 Fraunces,serif;color:#fff}
+.stats span{font-size:14px;color:#b9c8ee}
+.find{display:flex;gap:8px;max-width:520px;flex-wrap:wrap}
+.find input{flex:1 1 220px;min-height:48px;border-radius:999px;border:0;padding:0 20px;font:16px Manrope,sans-serif;background:#fff;color:#0b1633}
+.find .btn{background:var(--orange);color:#1b0d00}
+.badge{justify-self:center;width:min(100%,360px);aspect-ratio:1;background:#fff;border:6px solid var(--orange);border-radius:32px;padding:14px;box-shadow:0 24px 48px #02081c80;transform:rotate(-3deg);animation:bob 6s ease-in-out infinite}
+.badge img{width:100%;height:100%;object-fit:contain;display:block}
+@keyframes bob{50%{transform:rotate(-3deg) translateY(-10px)}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.badge{width:170px;border-width:4px;border-radius:22px;padding:8px;order:-1;justify-self:start}}
+</style>
+<header class="hero" id="top">
+  <svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061436"/><stop offset=".75" stop-color="#0a2f86"/><stop offset="1" stop-color="#1b56d6"/></linearGradient>
+      <linearGradient id="trail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff7a1a" stop-opacity="0"/><stop offset=".6" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ffe0b0"/></linearGradient>
+      <linearGradient id="sea1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d63e8"/><stop offset="1" stop-color="#0b2f8f"/></linearGradient>
+      <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d86ff"/><stop offset="1" stop-color="#1546b8"/></linearGradient>
+      <g id="palm"><path d="M0 0 C6 -60 4 -120 14 -170" stroke="#04102b" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="#04102b"><path d="M14 -170 C-30 -190 -60 -170 -80 -140 C-50 -160 -20 -165 14 -165Z"/><path d="M14 -170 C50 -200 90 -190 110 -160 C80 -175 50 -175 14 -165Z"/><path d="M14 -172 C0 -215 -30 -225 -55 -215 C-25 -210 0 -195 14 -168Z"/><path d="M14 -172 C35 -215 70 -225 90 -210 C60 -205 35 -195 14 -168Z"/><path d="M14 -168 C20 -140 10 -110 -5 -95 C10 -125 10 -145 10 -166Z"/></g></g>
+    </defs>
+    <rect width="1200" height="460" fill="url(#sky)"/>
+    <g id="stars" fill="#fff"></g>
+    <path d="M640 330 C760 300 860 200 930 40" stroke="url(#trail)" stroke-width="10" fill="none" stroke-linecap="round" opacity=".95"/>
+    <path d="M640 330 C760 300 860 200 930 40" stroke="#fff3d6" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+    
+    <g fill="#071a4a" opacity=".9" transform="translate(380 0)"><rect x="250" y="292" width="6" height="44"/><rect x="262" y="300" width="4" height="36"/><path d="M244 336 L272 336 L268 330 L248 330Z"/><rect x="232" y="318" width="12" height="18"/></g>
+    <path d="M0 336 L1200 336 L1200 460 L0 460Z" fill="url(#sea1)"/>
+    <path d="M0 360 C120 348 240 372 380 360 S640 346 780 362 1040 350 1200 358 L1200 460 L0 460Z" fill="url(#sea2)" opacity=".9"/>
+    <path d="M0 392 C160 380 300 404 460 392 S760 378 920 396 1100 384 1200 390" stroke="#bfe0ff" stroke-width="3" fill="none" opacity=".6"/>
+    <path d="M520 460 C700 410 980 400 1200 404 L1200 460Z" fill="#f2c48d"/>
+    <path d="M520 460 C700 410 980 400 1200 404" stroke="#ffe3bd" stroke-width="3" fill="none"/>
+    <use href="#palm" transform="translate(1040 432) scale(1.05)"/><use href="#palm" transform="translate(1120 440) scale(.8) scale(-1 1)"/><use href="#palm" transform="translate(960 444) scale(.62)"/>
+  </svg>
+  <div class="wrap"><div>
+    <h1>Every gig on the Space Coast, in one place.</h1>
+    <p>Live music, trivia, karaoke and happy hours from Titusville to Sebastian. Gathered every Friday, checked by a person, then posted here.</p>
+    <div class="stats"><div><b id="sShows">–</b><span>shows coming up</span></div><div><b id="sVenues">–</b><span>venues</span></div><div><b id="sCities">–</b><span>towns</span></div></div>
+    <form class="find" id="heroFind"><input id="heroQ" type="search" placeholder="Band, venue or town" aria-label="Search events"><button class="btn" type="submit">Find shows</button></form></div>
+    <div class="badge"><img src="assets/logo.jpg" alt="Your Space Coast Events logo" width="640" height="640"></div>
+  </div>
+</header>
+
+<style>
+.music .top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.music .top p{margin:6px 0 0;color:var(--mute)}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters input,.filters select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px Manrope,sans-serif;padding:0 14px}
+.filters input{width:min(260px,100%)}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;min-width:64px;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Manrope,sans-serif;cursor:pointer;padding:6px 12px;line-height:1.2;text-align:center}
+.chip small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip[aria-pressed=true] small{color:#dbe6ff}
+.day{border-top:2px solid var(--ink);margin-top:26px}
+.day h3{font-size:24px;padding:14px 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.day h3 span{font:600 14px Manrope,sans-serif;color:var(--mute)}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row time{font:800 22px/1.1 Fraunces,serif;white-space:nowrap;color:var(--blue)}
+.row time small{font:600 13px Manrope,sans-serif;margin-left:2px}
+.row .act{font-weight:800;font-size:17px}
+.row .where{color:var(--mute);font-size:15px}
+.row .where b{color:var(--ink);font-weight:600}
+.row .go{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.row .go a{font-size:14px;font-weight:600;text-decoration:none;padding:8px 12px;border-radius:999px;background:var(--card);white-space:nowrap}
+.more{margin-top:24px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.empty{padding:40px 0;color:var(--mute);font-size:17px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:600px){.row{grid-template-columns:4.4em minmax(0,1fr)}.row time{font-size:19px}.row .go{grid-column:2;justify-content:start}}
+</style>
+<section class="band music" id="music"><div class="wrap">
+  <div class="top">
+    <div><h2>Live music</h2><p id="musicSub">Loading this week's shows…</p></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search band or venue" aria-label="Search band or venue">
+      <select id="city" aria-label="Town"><option value="">All towns</option></select>
+    </div>
+  </div>
+  <div class="days" id="days" role="group" aria-label="Pick a day"></div>
+  <div id="list"></div>
+  <button class="btn more" id="more" hidden>Show more days</button>
+  <p class="note" id="updated">Updated every Friday after review.</p>
+</div></section>
+
+<style>
+.games{background:var(--blue);color:#fff}
+:root:not([data-theme=light]) .games{background:light-dark(var(--blue),#0b2a7a)}
+.games .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px}
+.games p{color:#dbe6ff;margin:6px 0 0}
+.games .chip{background:transparent;border-color:#ffffff66;color:#fff}
+.games .chip[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#1b0d00}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.wd{background:#ffffff14;border-radius:18px;padding:16px 18px}
+.wd h3{font-size:22px;margin-bottom:8px}
+.g{padding:9px 0;border-top:1px solid #ffffff2e}
+.g b{display:block;font-size:16px}
+.g span{font-size:14px;color:#dbe6ff}
+.tag{display:inline-block;font:800 12px Manrope,sans-serif;padding:2px 8px;border-radius:999px;background:var(--orange);color:#1b0d00;margin-right:6px;vertical-align:1px}
+</style>
+<section class="band games" id="games"><div class="wrap">
+  <div class="top"><div><h2>Trivia, karaoke &amp; bingo</h2><p>The weekly regulars, night by night.</p></div>
+  <div class="filters" id="gkinds" role="group" aria-label="Game type"></div></div>
+  <div class="week" id="week"></div>
+</div></section>
+
+<style>
+.hh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
+.h{background:var(--ochip);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.h .when{font:800 20px/1.15 Fraunces,serif;color:light-dark(#b44a00,#ffb06b)}
+.h b{font-size:17px}
+.h p{margin:0;font-size:15px;color:var(--mute)}
+.h a{font-size:14px;font-weight:600;margin-top:auto;padding-top:6px}
+</style>
+<section class="band" id="happy"><div class="wrap">
+  <h2>Happy hours</h2>
+  <p style="color:var(--mute);margin:8px 0 0">Deals change. Tap through to the venue to confirm before you go.</p>
+  <div class="hh" id="hh"></div>
+</div></section>
+
+<style>
+.how{background:var(--card)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:24px;counter-reset:s}
+.step{background:var(--bg);border-radius:18px;padding:20px;border:1.5px solid var(--line)}
+.step svg{width:56px;height:56px;margin-bottom:8px}
+.step h3{font-size:21px;margin-bottom:6px}
+.step p{margin:0;color:var(--mute);font-size:15px}
+</style>
+<section class="band how" id="how"><div class="wrap">
+  <h2>How the list gets made</h2>
+  <div class="steps">
+    <div class="step"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="var(--blue)"/><path d="M16 36 L28 16 L40 36Z" fill="#fff"/><circle cx="28" cy="31" r="3" fill="var(--orange)"/></svg><h3>Gathered Friday morning</h3><p>Our scraper reads local calendars like Space Coast Live, Brevard Live, Rooney's and Historic Cocoa Village.</p></div>
+    <div class="step"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="var(--orange)"/><path d="M17 29 L25 37 L40 20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Checked by a person</h3><p>Every listing needs a real street address and a real time. Vague "live music" posts and doubtful touring acts are held back.</p></div>
+    <div class="step"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="var(--night)"/><rect x="16" y="18" width="24" height="22" rx="3" fill="#fff"/><rect x="16" y="18" width="24" height="6" fill="var(--orange)"/></svg><h3>Posted for the weekend</h3><p>Only then does it go live here, sorted by day, so you can plan your night in a minute.</p></div>
+  </div>
+</div></section>
+
+<style>
+.sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:start}
+.sub p{color:var(--mute)}
+form.f{display:grid;gap:14px}
+.f label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.f input,.f textarea{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px Manrope,sans-serif;padding:10px 14px}
+.f .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.f .btn{background:var(--blue);color:#fff;justify-self:start}
+.subcard{background:var(--ochip);border-radius:22px;padding:clamp(20px,3vw,32px)}
+.subcard .btn{background:var(--blue);color:#fff}
+@media(max-width:760px){.sub,.f .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="submit"><div class="wrap sub">
+  <div><h2>Playing a show? Running a trivia night?</h2><p>Send it in and we'll add it to the next Friday update. Venues and bands are both welcome, and listings are free.</p></div>
+  <div class="subcard"><p style="margin-top:0">It takes about two minutes. We need the band or event name, the venue and its street address, and the date and start time.</p>
+    <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfm9IEIQwh84eOpd45vq-DS1k1A4-2-JyObq3v-JuomXtCokg/viewform" target="_blank" rel="noopener">Open the submission form</a>
+    <p class="note">Opens Google Forms in a new tab. Listings are free.</p></div>
+</div></section>
+
+<style>
+footer{background:var(--night);color:#c9d6f5}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
+footer a{color:#fff;text-decoration:none;font-weight:600;margin-right:18px}
+footer img{width:64px;height:64px;border-radius:12px;background:#fff;padding:3px}
+</style>
+<footer class="band"><div class="wrap">
+  <img src="assets/logo-sm.png" alt="Your Space Coast Events logo">
+  <nav><a href="#music">Live music</a><a href="#games">Game nights</a><a href="#happy">Happy hours</a><a href="#submit">Submit an event</a><a href="https://info.yourspacecoastevents.com/privacy-policy">Privacy policy</a><a href="https://info.yourspacecoastevents.com/terms-and-conditions">Terms</a></nav>
+  <span>© 2026 Hawkins Horizons LLC. All rights reserved.</span>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pd=s=>{const[a,b]=s.split('T');const[y,m,d]=a.split('-').map(Number);const[h,mi]=(b||'0:0').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+const key=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const t12=dt=>{let h=dt.getHours(),m=dt.getMinutes(),ap=h<12?'am':'pm';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+'<small>'+ap+'</small>'};
+const maps=(v,a)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+', '+a);
+
+// stars
+let sd=7,st='';const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+for(let i=0;i<90;i++)st+=`<circle cx="${(rnd()*1200).toFixed(0)}" cy="${(rnd()*300).toFixed(0)}" r="${(rnd()*1.6+.4).toFixed(1)}" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`;
+$('#stars').innerHTML=st;
+
+let EV=[],day='',shown=7;
+const todayKey=key(new Date());
+
+function matches(e){
+  const q=$('#q').value.trim().toLowerCase(),c=$('#city').value;
+  if(c&&e.c!==c)return false;
+  if(q&&!(e.n+' '+e.v+' '+e.c).toLowerCase().includes(q))return false;
+  return true;
+}
+function renderDays(){
+  const counts={};EV.filter(matches).forEach(e=>{counts[e.k]=(counts[e.k]||0)+1});
+  const ks=[...new Set(EV.map(e=>e.k))].slice(0,21);
+  $('#days').innerHTML=`<button class="chip" data-k="" aria-pressed="${day===''}">All<small>${EV.filter(matches).length} shows</small></button>`+
+    ks.map(k=>{const d=pd(k);return `<button class="chip" data-k="${k}" aria-pressed="${day===k}">${k===todayKey?'Today':DOW[d.getDay()].slice(0,3)} ${d.getDate()}<small>${counts[k]||0} shows</small></button>`}).join('');
+}
+function render(){
+  renderDays();
+  const list=EV.filter(e=>matches(e)&&(!day||e.k===day));
+  const groups=[];list.forEach(e=>{const g=groups[groups.length-1];if(g&&g.k===e.k)g.items.push(e);else groups.push({k:e.k,items:[e]})});
+  const vis=day?groups:groups.slice(0,shown);
+  $('#list').innerHTML=vis.length?vis.map(g=>{const d=pd(g.k);
+    return `<div class="day"><h3>${g.k===todayKey?'Tonight':DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()} <span>${g.items.length} show${g.items.length>1?'s':''}</span></h3>`+
+    g.items.map(e=>`<div class="row"><time>${t12(e.t)}</time><div><div class="act">${esc(e.n)}</div><div class="where"><b>${esc(e.v)}</b>${e.c?' · '+esc(e.c):''}</div></div><div class="go"><a href="${esc(maps(e.v,e.a))}" target="_blank" rel="noopener">Map</a>${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">Details</a>`:''}</div></div>`).join('')+'</div>'}).join('')
+    :'<p class="empty">No shows match that. Try another town or clear the search.</p>';
+  $('#more').hidden=!!day||groups.length<=shown;
+  $('#musicSub').textContent=`${list.length} show${list.length===1?'':'s'}${day?' on this day':' coming up'}${$('#city').value?' in '+$('#city').value:''}.`;
+}
+$('#days').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;day=b.dataset.k;render()});
+$('#q').addEventListener('input',()=>{shown=7;render()});
+$('#city').addEventListener('change',()=>{shown=7;day='';render()});
+$('#more').addEventListener('click',()=>{shown+=7;render()});
+$('#heroFind').addEventListener('submit',ev=>{ev.preventDefault();$('#q').value=$('#heroQ').value;day='';render();$('#music').scrollIntoView()});
+
+let G=[],kind='';
+function renderGames(){
+  const kinds=['',...new Set(G.map(g=>g.k))];
+  $('#gkinds').innerHTML=kinds.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${kind===k}">${k?esc(k):'All'}</button>`).join('');
+  const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  $('#week').innerHTML=order.map(d=>{const it=G.filter(g=>g.day===d&&(!kind||g.k===kind));if(!it.length)return'';
+    return `<div class="wd"><h3>${d}</h3>`+it.map(g=>`<div class="g"><b><span class="tag">${esc(g.k)}</span>${esc(g.n)}</b><span>${esc(g.t)} · ${esc(g.v)}</span></div>`).join('')+'</div>'}).join('');
+}
+$('#gkinds').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;kind=b.dataset.k;renderGames()});
+
+
+
+const parseCSV=txt=>{const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c=='"'){if(txt[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==','){row.push(f);f=''}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&txt[i+1]=='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+    else f+=c}
+  row.push(f);if(row.some(x=>x!==''))rows.push(row);
+  const h=(rows.shift()||[]).map(x=>x.replace(/^﻿/,'').trim());
+  return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))};
+const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(parseCSV);
+const cityOf=a=>{const m=/,\s*([^,]+),\s*FL\b/i.exec(a||'');return m?m[1].trim():''};
+Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv')]).then(([raw,gr,hr])=>{
+  const now=new Date();now.setHours(0,0,0,0);const seen=new Set();let last='';
+  EV=raw.filter(r=>r['Name']&&r['Event Date']&&String(r['Approved']).toLowerCase()!=='false').map(r=>{
+    const d=r['Event Date'].slice(0,16);if((r['Scraped At']||'')>last)last=r['Scraped At'];
+    return {n:r['Name'],v:r['Venue'],a:r['Full Address'],c:cityOf(r['Full Address']),d,u:r['Source URL']||r['Event Link']||'',t:pd(d),k:d.slice(0,10)}})
+    .filter(e=>{const id=(e.n+'|'+e.v+'|'+e.d).toLowerCase();if(seen.has(id)||e.t<now)return false;seen.add(id);return true})
+    .sort((a,b)=>a.t-b.t||a.v.localeCompare(b.v));
+  if(last){const L=new Date(last);$('#updated').textContent=`Updated ${DOW[L.getDay()]}, ${MON[L.getMonth()]} ${L.getDate()}. New shows are added every Friday after review.`}
+  const ga=gr.map(r=>({n:(r['Event Name']||'').split(' - ')[0],v:r['Venue'],a:r['Full Address'],day:r['Day of Week'],o:+r['Day Order']||0,t:r['Time'],k:r['Category'],u:r['Event Link']}));
+  const hh=hr.map(r=>({v:r['Venue'],a:r['Full Address'],w:r['When'],t:r['Deal'],u:r['Link']}));
+  $('#sShows').textContent=EV.length;
+  $('#sVenues').textContent=new Set(EV.map(e=>e.v)).size;
+  const cities=[...new Set(EV.map(e=>e.c).filter(Boolean))].sort();
+  $('#sCities').textContent=cities.length;
+  $('#city').innerHTML='<option value="">All towns</option>'+cities.map(c=>`<option>${esc(c)}</option>`).join('');
+  render();
+  G=ga;renderGames();
+  $('#hh').innerHTML=hh.map(h=>`<div class="h"><div class="when">${esc(h.w)}</div><b>${esc(h.v)}</b><p>${esc(h.t)}</p><p>${esc(h.a)}</p>${h.u?`<a href="${esc(h.u)}" target="_blank" rel="noopener">Source</a>`:''}</div>`).join('');
+}).catch(()=>{$('#musicSub').textContent='Could not load events right now.'});
+}
+</script>
+</body>
+</html>

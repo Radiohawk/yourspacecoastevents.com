@@ -1,0 +1,45 @@
+# Your Space Coast Events: website
+
+The public site for **yourspacecoastevents.com**, hosted free on GitHub Pages.
+It's a single page (`index.html`) that reads three spreadsheets from the `data/` folder:
+
+| File | What it holds | Where it comes from |
+|---|---|---|
+| `data/space_coast_events.csv` | Live music | The weekly scraper (space-coast-events-scraper), after review |
+| `data/game-nights.csv` | Trivia, karaoke, bingo | Edited by hand |
+| `data/happy-hours.csv` | Happy hours | Edited by hand |
+
+The page hides past shows on its own and removes duplicates, so an older file still works.
+
+## Weekly update (about 2 minutes)
+
+Scraped events are never published automatically. A person reviews every update first.
+
+1. Friday morning the scraper runs. Open its **Actions** tab, then the latest run, and download the `space-coast-events-NN` file.
+2. Unzip it and do the usual review (`scrape_log.json`, `flagged_for_review.csv`, a spot-check of `space_coast_events.csv`, a glance at `rejected_events.csv`). Fix or delete any rows in `space_coast_events.csv` that are wrong.
+3. In **this** repository, open the `data` folder, choose **Add file → Upload files**, drop in your reviewed `space_coast_events.csv` (same name, so it replaces the old one), and click **Commit changes**.
+4. The site updates within a minute or two.
+
+To hide a single show without deleting it, set its `Approved` column to `False`.
+
+## Editing game nights and happy hours
+
+Open the CSV in GitHub and click the pencil icon, or edit it in Excel or Google Sheets and upload it the same way. Keep the header row unchanged.
+
+- `game-nights.csv` columns: Full Address, Event Name, Venue, Day of Week, Day Order (Mon=1 to Sun=7), Time, Approved, Event Link, Category (Trivia, Karaoke or Bingo)
+- `happy-hours.csv` columns: Venue, Full Address, When, Deal, Link
+
+## Domain setup (one time)
+
+At your domain registrar's DNS settings for `yourspacecoastevents.com`:
+
+- Replace the root (`@`) **A** records with these four GitHub Pages addresses:
+  `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+- Set `www` to a **CNAME** pointing to `radiohawk.github.io`
+- **Do not touch the MX records.** They carry your email.
+
+Then in this repository go to **Settings → Pages**, set the source to the `main` branch at `/ (root)`, confirm the custom domain reads `yourspacecoastevents.com`, and turn on **Enforce HTTPS** once it becomes available (that can take up to a day).
+
+## Submit an event
+
+The **Submit an event** button opens the existing Google Form. Responses keep arriving in that form's Google Sheet.
