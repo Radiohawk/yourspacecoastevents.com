@@ -53,3 +53,17 @@ on Android/Chrome it installs straight away; on iPhone it shows the "Share → A
 - `sw.js` saves the pages on the phone so the app opens instantly and works offline. Event lists in
   `data/` are always fetched fresh first, so **weekly CSV uploads need nothing extra**.
 - If you change `index.html` or the images, bump `VERSION` at the top of `sw.js` so phones pick up the change.
+
+## Featured banner (promoted businesses)
+
+The orange "Featured" strip under the menu scrolls through every row in `data/promos.csv`:
+
+| Column | What to put |
+|---|---|
+| Business | Name shown in bold (e.g. `Squid Lips`) |
+| Message | Short line, e.g. `Live music every night + $5 margaritas till 7` |
+| Link | Where a tap goes: `https://…`, `mailto:…` or `tel:…` (optional) |
+| Start Date / End Date | `YYYY-MM-DD`. Leave blank for no limit. The promo shows only between these dates. |
+| Active | `Yes` to show, `No` to pause |
+
+If no rows are active, the banner disappears. Taps are counted in Umami as the `promo-click` event (with the business name), so you can show sponsors how many people clicked.

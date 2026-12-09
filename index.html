@@ -73,6 +73,23 @@ a{color:var(--blue)}
     <a href="#music">Live music</a><a href="#games">Trivia, karaoke &amp; bingo</a><a href="#happy">Happy hours</a><a class="btn" href="#submit">Submit an event</a>
   </div>
 </div></nav>
+<style>
+.promo{background:var(--orange);color:#1a0d02;overflow:hidden;position:relative;display:flex;align-items:stretch;font-weight:700;font-size:15px}
+.promo[hidden]{display:none}
+.promo .tag{flex:none;border-radius:0;margin:0;display:flex;align-items:center;gap:6px;background:var(--night);color:#fff;padding:0 14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;z-index:1}
+.promo .view{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.promo .track{display:flex;width:max-content;animation:promo var(--dur,40s) linear infinite}
+.promo:hover .track,.promo:focus-within .track{animation-play-state:paused}
+.promo .set{display:flex}
+.promo a{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;color:inherit;text-decoration:none;white-space:nowrap}
+.promo a b{font-weight:800}
+.promo a:hover span,.promo a:focus-visible span{text-decoration:underline}
+.promo a:focus-visible{outline:3px solid var(--night);outline-offset:-3px}
+.promo a::after{content:"\2605";margin-left:26px;opacity:.6}
+@keyframes promo{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.promo .view{overflow-x:auto;mask-image:none}.promo .track{animation:none}.promo .set+.set{display:none}}
+</style>
+<div class="promo" id="promo" hidden role="region" aria-label="Featured businesses"><div class="tag">Featured</div><div class="view"><div class="track" id="promoTrack"></div></div></div>
 <div class="sheet" id="iosSheet" hidden role="dialog" aria-modal="true" aria-labelledby="iosTitle"><div class="card">
   <div class="row2"><img src="icons/icon-192.png" alt=""><h3 id="iosTitle">Add Space Coast Events to your home screen</h3></div>
   <ol>
@@ -365,6 +382,31 @@ document.getElementById('iosClose').addEventListener('click',()=>{sheet.hidden=t
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)sheet.hidden=true});
 window.addEventListener('appinstalled',()=>{btn.hidden=true;track('app-installed')});
+}
+</script>
+<script>
+// Scrolling "Featured" banner. Edit data/promos.csv to change it (see README).
+{
+const box=document.getElementById('promo'),track=document.getElementById('promoTrack');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const csv=txt=>{const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'){if(txt[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&txt[i+1]=='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))rows.push(row);row=[]}else f+=c}row.push(f);if(row.some(x=>x!==''))rows.push(row);const h=(rows.shift()||[]).map(x=>x.replace(/^\ufeff/,'').trim());return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))};
+const day=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+fetch('data/promos.csv',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{
+  const today=new Date();today.setHours(0,0,0,0);
+  const items=csv(t).filter(p=>p.Message&&!/^(no|n|false|0)$/i.test(p.Active||'yes')).filter(p=>{const s=day(p['Start Date']),e=day(p['End Date']);return(!s||s<=today)&&(!e||e>=today)});
+  if(!items.length)return;
+  const safe=u=>/^(https?:|mailto:|tel:)/i.test(u||'')?u:'';
+  const one=items.map(p=>{const u=safe(p.Link),ext=/^https?:/i.test(u);const inner=`${p.Business?`<b>${esc(p.Business)}</b>`:''}<span>${esc(p.Message)}</span>`;return u?`<a href="${esc(u)}"${ext?' target="_blank" rel="noopener sponsored"':''} data-biz="${esc(p.Business||'')}">${inner}</a>`:`<a tabindex="-1">${inner}</a>`}).join('');
+  const hid=one.replace(/<a /g,'<a tabindex="-1" ');
+  track.innerHTML=`<div class="set">${one}</div>`;box.hidden=false;
+  // repeat so one set is at least as wide as the screen (no empty gap while scrolling)
+  const view=box.querySelector('.view').clientWidth||window.innerWidth;let n=0;
+  while(track.firstElementChild.scrollWidth<view&&n++<12)track.firstElementChild.insertAdjacentHTML('beforeend',hid);
+  const setHTML=track.firstElementChild.innerHTML;
+  track.insertAdjacentHTML('beforeend',`<div class="set" aria-hidden="true">${setHTML.replace(/<a (?!tabindex)/g,'<a tabindex="-1" ')}</div>`);
+  const w=track.firstElementChild.scrollWidth;track.style.setProperty('--dur',Math.max(18,Math.round(w/60))+'s');
+  track.addEventListener('click',e=>{const a=e.target.closest('a[data-biz]');if(a&&window.umami&&umami.track)umami.track('promo-click',{business:a.dataset.biz||'(none)'})});
+}).catch(()=>{});
 }
 </script>
 </body>

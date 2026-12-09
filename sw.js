@@ -6,7 +6,7 @@
 //   the last copy is only used when the phone is offline.
 // - Bump VERSION whenever index.html or the assets change, so phones pick up
 //   the new version on their next visit.
-const VERSION = "v4-2026-12-09";
+const VERSION = "v5-2026-12-09";
 const SHELL = `shell-${VERSION}`;
 const DATA = "data";
 
@@ -29,6 +29,7 @@ const DATA_FILES = [
   "/data/space_coast_events.csv",
   "/data/game-nights.csv",
   "/data/happy-hours.csv",
+  "/data/promos.csv",
 ];
 
 self.addEventListener("install", (event) => {
