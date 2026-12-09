@@ -8,6 +8,7 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="c3c426bf-18cf-4fc1-8b5e-63580ee23382" data-domains="yourspacecoastevents.com"></script>
 <meta name="theme-color" content="#081b45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -357,18 +358,23 @@ const standalone=window.matchMedia('(display-mode: standalone)').matches||naviga
 const ua=navigator.userAgent||'';
 const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let deferred=null;
+// Anonymous counts in Umami (no cookies). Waits for the Umami script to load.
+const track=(name,data)=>{let n=0;const go=()=>{if(window.umami&&umami.track){umami.track(name,data)}else if(n++<40){setTimeout(go,250)}};go()};
+const fromApp=standalone||/[?&]source=app\b/.test(location.search);
+if(fromApp)track('app-open',{platform:isIOS?'iPhone':(/Android/i.test(ua)?'Android':'Other')});
 if(!standalone){
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false});
   if(isIOS)btn.hidden=false;
 }
 btn.addEventListener('click',async()=>{
-  if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;btn.hidden=true;return}
-  if(isIOS){sheet.hidden=false;document.getElementById('iosClose').focus()}
+  track('get-app-tap',{platform:isIOS?'iPhone':(/Android/i.test(ua)?'Android':'Other')});
+  if(deferred){deferred.prompt();try{const c=await deferred.userChoice;track(c&&c.outcome==='accepted'?'install-accepted':'install-dismissed')}catch(e){}deferred=null;btn.hidden=true;return}
+  if(isIOS){sheet.hidden=false;track('iphone-steps-shown');document.getElementById('iosClose').focus()}
 });
 document.getElementById('iosClose').addEventListener('click',()=>{sheet.hidden=true;btn.focus()});
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)sheet.hidden=true});
-window.addEventListener('appinstalled',()=>{btn.hidden=true});
+window.addEventListener('appinstalled',()=>{btn.hidden=true;track('app-installed')});
 }
 </script>
 </body>
