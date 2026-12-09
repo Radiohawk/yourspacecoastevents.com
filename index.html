@@ -338,7 +338,10 @@ const cityOf=a=>{const m=/,\s*([^,]+),\s*FL\b/i.exec(a||'');return m?m[1].trim()
 // Master Event List (Google Sheet, "Published" tab): approved form submissions + events added by hand.
 const MASTER='https://docs.google.com/spreadsheets/d/e/2PACX-1vQCF-jf9WsokY9cj0NeTgMhD28Ih7kwvl-FEa05_d-urgWFbgXlNDLMZSveg9xOMwVhkgPH1OynIHNh/pub?gid=388279428&single=true&output=csv';
 Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv'),get(MASTER).catch(()=>[])]).then(([scraped,gr,hr,master])=>{
-  const raw=[...master.filter(r=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r['Event Date']||'')),...scraped];
+  // A venue's lineup in the Master List replaces scraped rows for that venue on that day.
+  const vd=r=>(r['Venue']||'').toLowerCase().replace(/&/g,'and').replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'')+'|'+(r['Event Date']||'').slice(0,10);
+  const mst=master.filter(r=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r['Event Date']||''));const own=new Set(mst.map(vd));
+  const raw=[...mst,...scraped.filter(r=>!own.has(vd(r)))];
   const now=new Date();now.setHours(0,0,0,0);const seen=new Set();let last='';
   EV=raw.filter(r=>r['Name']&&r['Event Date']&&String(r['Approved']).toLowerCase()!=='false').map(r=>{
     const d=r['Event Date'].slice(0,16);if((r['Scraped At']||'')>last)last=r['Scraped At'];

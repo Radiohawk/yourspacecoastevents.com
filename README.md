@@ -78,4 +78,7 @@ Google Sheet **"Space Coast Events - Master Event List"** (garyh@yourspacecoaste
 - **Published**: built automatically from approved rows. Only this tab is published to the web (as CSV).
 
 The site loads the Published tab on every visit alongside the weekly scrape (duplicates are merged).
+When the Master List has any show for a venue on a given day, the scraped shows for that venue and day are
+hidden, so a venue's own calendar always wins. Type the venue name the same way the scrape does
+(e.g. "Cadillac Cove", "Tide & Tonic"); "The", "&"/"and" and punctuation are ignored when matching.
 Google refreshes the published CSV within about 5 minutes of a change.
