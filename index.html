@@ -7,6 +7,12 @@
 <meta name="claude:search" content="A website for a Brevard County, Florida events guide. Visitors browse upcoming live music by day, city and venue, plus weekly trivia, karaoke and bingo nights and happy hours, and can submit an event. Night-sky beach illustration with a rocket trail, bright blue and orange brand colours, schedule-style listings with large times.">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#081b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SC Events">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Live music, trivia, karaoke, bingo and happy hours across Brevard County, Florida. Updated every Friday.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,13 +51,36 @@ a{color:var(--blue)}
 .links a:hover{background:#ffffff1a;color:#fff}
 .links .btn{background:var(--orange);color:#1b0d00;padding:0 16px}
 @media(max-width:760px){.links{width:100%;overflow-x:auto;flex-wrap:nowrap}.links a{flex:none}}
+.inst{background:#fff;color:var(--night);gap:6px;flex:none}
+.inst svg{width:18px;height:18px}
+@media(max-width:600px){.brand{font-size:16px;gap:8px}.brand img{width:38px;height:38px}.inst{min-height:38px;padding:0 12px;font-size:14px}.inst .lg{display:none}}
+.nav{padding-top:env(safe-area-inset-top,0px)}
+.sheet{position:fixed;inset:0;z-index:50;background:#02081ccc;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.sheet[hidden]{display:none}
+.sheet .card{background:var(--bg);color:var(--ink);border-radius:22px;padding:22px 22px 18px;max-width:420px;width:100%;box-shadow:0 20px 50px #0008}
+.sheet h3{font-size:24px;margin-bottom:8px}
+.sheet ol{margin:8px 0 16px;padding-left:22px;line-height:1.7}
+.sheet .row2{display:flex;gap:10px;align-items:center}
+.sheet img{width:56px;height:56px;border-radius:14px}
+.sheet .btn{background:var(--blue);color:#fff;width:100%}
+.share{display:inline-block;vertical-align:-3px;width:18px;height:18px}
 </style>
 <nav class="nav"><div class="wrap">
   <a class="brand" href="#top"><img src="assets/logo-sm.png" alt="">Space Coast Events</a>
+  <button class="btn inst" id="installBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Get<span class="lg"> the</span> app</button>
   <div class="links">
     <a href="#music">Live music</a><a href="#games">Trivia, karaoke &amp; bingo</a><a href="#happy">Happy hours</a><a href="#how">How it works</a><a class="btn" href="#submit">Submit an event</a>
   </div>
 </div></nav>
+<div class="sheet" id="iosSheet" hidden role="dialog" aria-modal="true" aria-labelledby="iosTitle"><div class="card">
+  <div class="row2"><img src="icons/icon-192.png" alt=""><h3 id="iosTitle">Add Space Coast Events to your home screen</h3></div>
+  <ol>
+    <li>Tap the <b>Share</b> button <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg> in Safari's toolbar.</li>
+    <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+    <li>Tap <b>Add</b>. The app icon appears on your home screen.</li>
+  </ol>
+  <button class="btn" id="iosClose" type="button">Got it</button>
+</div></div>
 
 <style>
 .hero{position:relative;background:var(--night);color:#fff;overflow:hidden}
@@ -316,7 +345,30 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
   render();
   G=ga;renderGames();
   $('#hh').innerHTML=hh.map(h=>`<div class="h"><div class="when">${esc(h.w)}</div><b>${esc(h.v)}</b><p>${esc(h.t)}</p><p>${esc(h.a)}</p>${h.u?`<a href="${esc(h.u)}" target="_blank" rel="noopener">Source</a>`:''}</div>`).join('');
-}).catch(()=>{$('#musicSub').textContent='Could not load events right now.'});
+}).catch(()=>{$('#musicSub').textContent='Could not load events right now. Check your connection and try again.'});
+}
+</script>
+<script>
+{
+// Installable web app: offline support + "Get the app" button.
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+const btn=document.getElementById('installBtn'),sheet=document.getElementById('iosSheet');
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ua=navigator.userAgent||'';
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+if(!standalone){
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false});
+  if(isIOS)btn.hidden=false;
+}
+btn.addEventListener('click',async()=>{
+  if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;btn.hidden=true;return}
+  if(isIOS){sheet.hidden=false;document.getElementById('iosClose').focus()}
+});
+document.getElementById('iosClose').addEventListener('click',()=>{sheet.hidden=true;btn.focus()});
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)sheet.hidden=true});
+window.addEventListener('appinstalled',()=>{btn.hidden=true});
 }
 </script>
 </body>

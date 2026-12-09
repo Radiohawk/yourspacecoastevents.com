@@ -43,3 +43,13 @@ Then in this repository go to **Settings → Pages**, set the source to the `mai
 ## Submit an event
 
 The **Submit an event** button opens the existing Google Form. Responses keep arriving in that form's Google Sheet.
+
+## The installable app
+
+The site is also an installable web app (no app store needed). People tap **Get the app** on the site:
+on Android/Chrome it installs straight away; on iPhone it shows the "Share → Add to Home Screen" steps.
+
+- `manifest.webmanifest` sets the app's name, colors and icons (in `icons/`, made from the logo).
+- `sw.js` saves the pages on the phone so the app opens instantly and works offline. Event lists in
+  `data/` are always fetched fresh first, so **weekly CSV uploads need nothing extra**.
+- If you change `index.html` or the images, bump `VERSION` at the top of `sw.js` so phones pick up the change.
