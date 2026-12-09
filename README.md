@@ -67,3 +67,15 @@ The orange "Featured" strip under the menu scrolls through every row in `data/pr
 | Active | `Yes` to show, `No` to pause |
 
 If no rows are active, the banner disappears. Taps are counted in Umami as the `promo-click` event (with the business name), so you can show sponsors how many people clicked.
+
+## Master Event List (your own database)
+
+Google Sheet **"Space Coast Events - Master Event List"** (garyh@yourspacecoastevents.com Drive):
+
+- **Form Responses 1**: filled automatically by the "Submit an event" Google Form. Don't edit.
+- **Submissions**: the same submissions, with an **Approved** checkbox. Tick it and the event goes live.
+- **Master List**: add your own events here (Name, Venue, Full Address, Date, Start Time, Link). Tick **Approved** to publish.
+- **Published**: built automatically from approved rows. Only this tab is published to the web (as CSV).
+
+The site loads the Published tab on every visit alongside the weekly scrape (duplicates are merged).
+Google refreshes the published CSV within about 5 minutes of a change.

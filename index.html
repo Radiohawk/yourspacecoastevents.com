@@ -335,7 +335,10 @@ const parseCSV=txt=>{const rows=[];let row=[],f='',q=false;
   return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))};
 const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(parseCSV);
 const cityOf=a=>{const m=/,\s*([^,]+),\s*FL\b/i.exec(a||'');return m?m[1].trim():''};
-Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv')]).then(([raw,gr,hr])=>{
+// Master Event List (Google Sheet, "Published" tab): approved form submissions + events added by hand.
+const MASTER='https://docs.google.com/spreadsheets/d/e/2PACX-1vQCF-jf9WsokY9cj0NeTgMhD28Ih7kwvl-FEa05_d-urgWFbgXlNDLMZSveg9xOMwVhkgPH1OynIHNh/pub?gid=388279428&single=true&output=csv';
+Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv'),get(MASTER).catch(()=>[])]).then(([scraped,gr,hr,master])=>{
+  const raw=[...master.filter(r=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r['Event Date']||'')),...scraped];
   const now=new Date();now.setHours(0,0,0,0);const seen=new Set();let last='';
   EV=raw.filter(r=>r['Name']&&r['Event Date']&&String(r['Approved']).toLowerCase()!=='false').map(r=>{
     const d=r['Event Date'].slice(0,16);if((r['Scraped At']||'')>last)last=r['Scraped At'];
