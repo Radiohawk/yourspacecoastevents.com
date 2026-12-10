@@ -112,3 +112,9 @@ with an Approve button. The button opens `approve.html?r=<row>&s=<signature>`, w
 POSTs to the script; the script checks the signature (row + submission timestamp,
 signed with the private key) and ticks Approved in the Submissions tab (column G).
 `approve.html` holds no secrets and is noindex.
+
+**Android app (Google Play).** The Play listing "Your Space Coast Events"
+(package `com.yourspacecoastevents.com`, Hawkins Horizons LLC account) is being
+replaced with a Trusted Web Activity that opens this site full screen.
+`.well-known/assetlinks.json` holds Play App Signing's SHA-256 fingerprint so the
+app opens without a browser bar. Don't remove it.
