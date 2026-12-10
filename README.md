@@ -118,3 +118,10 @@ signed with the private key) and ticks Approved in the Submissions tab (column G
 replaced with a Trusted Web Activity that opens this site full screen.
 `.well-known/assetlinks.json` holds Play App Signing's SHA-256 fingerprint so the
 app opens without a browser bar. Don't remove it.
+
+**My shows, calendar, share, near me.** Each show row has ♡ (save to "My shows",
+kept in the visitor's browser), 📅 (Google Calendar on Android, an .ics file
+elsewhere) and ⤴ (phone share sheet; link is `/?show=<id>`, which opens that show).
+"📍 Near me" sorts each day by distance using `data/venue-geo.csv` (Lat/Lng per
+venue; Precision "town" means only the town centre was found). Unknown venues use
+their town's average position.

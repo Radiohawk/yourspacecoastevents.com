@@ -189,6 +189,14 @@ a{color:var(--blue)}
 .pkbtn{font:700 14px Manrope,sans-serif;padding:8px 12px;border-radius:999px;border:2px solid var(--orange);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
 .pkbtn.on{background:var(--orange);color:#1b0d00}
 .pkbtn[disabled]{opacity:.6;cursor:wait}
+.ib{width:40px;height:40px;border-radius:999px;border:0;background:var(--card);color:var(--ink);font:600 18px/1 Manrope,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ib.on{color:#e0245e}
+.ib:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.dist{font:600 13px Manrope,sans-serif;color:var(--mute);margin-left:6px;white-space:nowrap}
+.near{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Manrope,sans-serif;padding:0 14px;cursor:pointer}
+.near[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.saved{border-color:#e0245e}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#081b45;color:#fff;padding:12px 18px;border-radius:999px;font:600 15px Manrope,sans-serif;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 .adminbar{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--ochip);font-size:14px}
 @media(max-width:600px){.row{grid-template-columns:4.4em minmax(0,1fr)}.row time{font-size:19px}.row .go{grid-column:2;justify-content:start}}
 </style>
@@ -198,6 +206,7 @@ a{color:var(--blue)}
     <div class="filters">
       <input id="q" type="search" placeholder="Search band or venue" aria-label="Search band or venue">
       <select id="city" aria-label="Town"><option value="">All towns</option></select>
+      <button class="near" id="near" type="button" aria-pressed="false" data-umami-event="near-me">📍 Near me</button>
     </div>
   </div>
   <p class="adminbar" id="adminbar" hidden>Admin mode on this device: tap <b>🎯 Pick</b> on any show to make it a Pick to Click (tap again to remove). Everyone sees it within about 5 minutes. <a href="?admin=off">Turn admin mode off</a></p>
@@ -292,6 +301,8 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const pd=s=>{const[a,b]=s.split('T');const[y,m,d]=a.split('-').map(Number);const[h,mi]=(b||'0:0').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
 const key=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
 const t12=dt=>{let h=dt.getHours(),m=dt.getMinutes(),ap=h<12?'am':'pm';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+'<small>'+ap+'</small>'};
+const vkey=n=>String(n||'').toLowerCase().replace(/[’']/g,'').replace(/&/g,'and').replace(/^the\s+|,\s*the$/g,'').replace(/[^a-z0-9]/g,'');
+const akey=a=>{const m=/^\s*(\d+)[^,]*,.*?(\d{5})/.exec(a||'');return m?m[1]+'|'+m[2]:''};
 const maps=(v,a)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+', '+a);
 
 // stars
@@ -311,20 +322,23 @@ function matches(e){
 function renderDays(){
   const counts={};EV.filter(matches).forEach(e=>{counts[e.k]=(counts[e.k]||0)+1});
   const ks=[...new Set(EV.map(e=>e.k))].slice(0,21);
+  const ns=EV.filter(e=>SAVED.has(e.id)).length;
   $('#days').innerHTML=`<button class="chip" data-k="" aria-pressed="${day===''}">All<small>${EV.filter(matches).length} shows</small></button>`+
+    `<button class="chip saved" data-k="saved" aria-pressed="${day==='saved'}">♥ My shows<small>${ns} saved</small></button>`+
     ks.map(k=>{const d=pd(k);return `<button class="chip" data-k="${k}" aria-pressed="${day===k}">${k===todayKey?'Today':DOW[d.getDay()].slice(0,3)} ${d.getDate()}<small>${counts[k]||0} shows</small></button>`}).join('');
 }
 function render(){
   renderDays();
-  const list=EV.filter(e=>matches(e)&&(!day||e.k===day));
+  let list=day==='saved'?EV.filter(e=>SAVED.has(e.id)):EV.filter(e=>matches(e)&&(!day||e.k===day));
+  if(HERE){list=list.map(e=>(e.mi=milesTo(e),e));list.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:((a.mi??999)-(b.mi??999))||(a.t-b.t))}
   const groups=[];list.forEach(e=>{const g=groups[groups.length-1];if(g&&g.k===e.k)g.items.push(e);else groups.push({k:e.k,items:[e]})});
   const vis=day?groups:groups.slice(0,shown);
   $('#list').innerHTML=vis.length?vis.map(g=>{const d=pd(g.k);
     return `<div class="day"><h3>${g.k===todayKey?'Tonight':DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()} <span>${g.items.length} show${g.items.length>1?'s':''}</span></h3>`+
-    g.items.map(e=>`<div class="row${e.p?' picked':''}" id="ev${e.i}"><time>${t12(e.t)}</time><div><div class="act">${e.p?'<span class="ptag">🎯 Pick to Click</span>':''}${esc(e.n)}</div><div class="where"><b>${esc(e.v)}</b>${e.c?' · '+esc(e.c):''}</div>${e.p&&e.why?`<div class="why">${esc(e.why)}</div>`:''}</div><div class="go">${ADMIN?`<button class="pkbtn${e.p?' on':''}" type="button" data-i="${e.i}">${e.p?(e.weekly?'🎯 Weekly pick':'✓ Picked'):'🎯 Pick'}</button>`:''}<a href="${esc(maps(e.v,e.a))}" target="_blank" rel="noopener">Map</a>${e.w?`<a href="${esc(e.w)}" target="_blank" rel="noopener" data-umami-event="venue-site-click">${/facebook\.com/i.test(e.w)?'Facebook':'Website'}</a>`:''}</div></div>`).join('')+'</div>'}).join('')
-    :'<p class="empty">No shows match that. Try another town or clear the search.</p>';
+    g.items.map(e=>`<div class="row${e.p?' picked':''}" id="ev${e.i}"><time>${t12(e.t)}</time><div><div class="act">${e.p?'<span class="ptag">🎯 Pick to Click</span>':''}${esc(e.n)}</div><div class="where"><b>${esc(e.v)}</b>${e.c?' · '+esc(e.c):''}${HERE&&e.mi!=null?`<span class="dist">${e.mi<10?e.mi.toFixed(1):Math.round(e.mi)} mi</span>`:''}</div>${e.p&&e.why?`<div class="why">${esc(e.why)}</div>`:''}</div><div class="go">${ADMIN?`<button class="pkbtn${e.p?' on':''}" type="button" data-i="${e.i}">${e.p?(e.weekly?'🎯 Weekly pick':'✓ Picked'):'🎯 Pick'}</button>`:''}<button class="ib sv${SAVED.has(e.id)?' on':''}" type="button" data-i="${e.i}" aria-pressed="${SAVED.has(e.id)}" aria-label="${SAVED.has(e.id)?'Remove from':'Save to'} My shows" title="Save">${SAVED.has(e.id)?'♥':'♡'}</button><button class="ib cal" type="button" data-i="${e.i}" aria-label="Add to calendar" title="Add to calendar">📅</button><button class="ib sh" type="button" data-i="${e.i}" aria-label="Share" title="Share">⤴</button><a href="${esc(maps(e.v,e.a))}" target="_blank" rel="noopener">Map</a>${e.w?`<a href="${esc(e.w)}" target="_blank" rel="noopener" data-umami-event="venue-site-click">${/facebook\.com/i.test(e.w)?'Facebook':'Website'}</a>`:''}</div></div>`).join('')+'</div>'}).join('')
+    :(day==='saved'?'<p class="empty">No saved shows yet. Tap ♡ on any show to keep it here.</p>':'<p class="empty">No shows match that. Try another town or clear the search.</p>');
   $('#more').hidden=!!day||groups.length<=shown;
-  $('#musicSub').textContent=`${list.length} show${list.length===1?'':'s'}${day?' on this day':' coming up'}${$('#city').value?' in '+$('#city').value:''}.`;
+  $('#musicSub').textContent=day==='saved'?`${list.length} saved show${list.length===1?'':'s'}.`:`${list.length} show${list.length===1?'':'s'}${day?' on this day':' coming up'}${$('#city').value?' in '+$('#city').value:''}${HERE?', nearest first each day':''}.`;
 }
 $('#days').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;day=b.dataset.k;render()});
 $('#q').addEventListener('input',()=>{shown=7;render()});
@@ -343,6 +357,55 @@ $('#picks').addEventListener('click',ev=>{const b=ev.target.closest('.pk');if(!b
   $('#q').value='';$('#city').value='';day=e.k;render();
   const r=document.getElementById('ev'+e.i);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),2200)}
   if(window.umami&&umami.track)umami.track('pick-click',{act:e.n})});
+// ---- My shows, calendar, share, near me -------------------------------------------
+const SKEY='sce_saved';
+const SAVED=new Set((()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'[]')}catch(e){return[]}})());
+const saveSaved=()=>{try{localStorage.setItem(SKEY,JSON.stringify([...SAVED]))}catch(e){}};
+function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const track=(n,d)=>{if(window.umami&&umami.track)umami.track(n,d)};
+const pad=n=>String(n).padStart(2,'0');
+const icsDate=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const showUrl=e=>`${location.origin}/?show=${encodeURIComponent(e.id)}#music`;
+function addToCalendar(e){
+  const end=new Date(e.t.getTime()+3*3600e3),title=`${e.n} at ${e.v}`,where=e.a||e.v,details=`Found on Your Space Coast Events: ${showUrl(e)}`;
+  if(/Android/i.test(navigator.userAgent)){
+    const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+icsDate(e.t)+'/'+icsDate(end)+'&ctz=America/New_York&location='+encodeURIComponent(where)+'&details='+encodeURIComponent(details);
+    window.open(u,'_blank','noopener');return}
+  const x=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Your Space Coast Events//EN','BEGIN:VEVENT',
+    'UID:'+encodeURIComponent(e.id)+'@yourspacecoastevents.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+    'DTSTART;TZID=America/New_York:'+icsDate(e.t),'DTEND;TZID=America/New_York:'+icsDate(end),
+    'SUMMARY:'+x(title),'LOCATION:'+x(where),'DESCRIPTION:'+x(details),'URL:'+showUrl(e),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download=(e.n+' '+e.k).replace(/[^\w ]+/g,'').trim().replace(/\s+/g,'-')+'.ics';document.body.appendChild(a);a.click();a.remove();
+}
+async function shareShow(e){
+  const d=e.t,when=`${e.k===todayKey?'Tonight':DOW[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate()} at ${t12(d).replace(/<[^>]+>/g,'')}`;
+  const data={title:e.n,text:`${e.n} at ${e.v}${e.c?', '+e.c:''}. ${when}.`,url:showUrl(e)};
+  try{if(navigator.share){await navigator.share(data);return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(data.text+' '+data.url);toast('Link copied')}catch(err){prompt('Copy this link:',data.url)}
+}
+$('#list').addEventListener('click',ev=>{
+  const b=ev.target.closest('.ib');if(!b)return;const e=EV.find(x=>x.i==b.dataset.i);if(!e)return;
+  if(b.classList.contains('sv')){const on=!SAVED.has(e.id);on?SAVED.add(e.id):SAVED.delete(e.id);saveSaved();track(on?'save-show':'unsave-show',{act:e.n});
+    if(day==='saved'&&!on){render()}else{b.classList.toggle('on',on);b.textContent=on?'♥':'♡';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Remove from':'Save to')+' My shows');renderDays()}
+    if(on)toast('Saved to My shows')}
+  else if(b.classList.contains('cal')){addToCalendar(e);track('add-calendar',{act:e.n})}
+  else if(b.classList.contains('sh')){shareShow(e);track('share-show',{act:e.n})}
+});
+// Near me: venue coordinates come from data/venue-geo.csv; unknown venues use their town's average.
+let GEO=null,HERE=null;
+const toRad=x=>x*Math.PI/180;
+function miles(a,b){const R=3958.8,dl=toRad(b[0]-a[0]),dn=toRad(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function milesTo(e){if(!GEO)return null;const p=GEO.byName.get(vkey(e.v))||GEO.byAddr.get(akey(e.a))||GEO.byCity.get((e.c||'').toLowerCase());return p?miles(HERE,p):null}
+$('#near').addEventListener('click',()=>{
+  const btn=$('#near');
+  if(HERE){HERE=null;btn.setAttribute('aria-pressed','false');btn.textContent='📍 Near me';render();return}
+  if(!navigator.geolocation){toast('Location isn\u2019t available on this device');return}
+  btn.textContent='📍 Finding you…';
+  navigator.geolocation.getCurrentPosition(pos=>{HERE=[pos.coords.latitude,pos.coords.longitude];btn.setAttribute('aria-pressed','true');btn.textContent='📍 Near me ✓';render()},
+    ()=>{btn.textContent='📍 Near me';toast('Allow location access to sort by distance')},{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
+});
 // Admin mode (Gary only): open the site once with ?admin=<key> on a device to show the
 // Pick buttons there; ?admin=off turns it off. The key is checked by the Google Apps
 // Script that writes to the sheet's Picks tab, so the buttons do nothing without it.
@@ -413,11 +476,11 @@ function applyPicks(rows){rows.forEach((r,ri)=>{
     if(!(n.includes(a)||a.includes(n)&&n.length>=4))return;
     if(v&&!(ev.includes(v)||v.includes(ev)))return;
     e.p=true;e.pr=ri;e.weekly=k.startsWith('dow:');e.why=(r['Why we like it (optional)']||r['Why']||'').trim()})})}
-Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv'),get(MASTER).catch(()=>[]),get(PICKS).catch(()=>[]),get('data/venue-sites.csv').catch(()=>[]),get(VENUES).catch(()=>[])]).then(([scraped,gr,hr,master,picks,sites0,sites1])=>{
+Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv'),get(MASTER).catch(()=>[]),get(PICKS).catch(()=>[]),get('data/venue-sites.csv').catch(()=>[]),get(VENUES).catch(()=>[]),get('data/venue-geo.csv').catch(()=>[])]).then(([scraped,gr,hr,master,picks,sites0,sites1,geo])=>{
   const sites=[...sites0,...sites1]; // the sheet's Venues tab comes last, so its links win
   // Each show links to its venue's own website (data/venue-sites.csv), never to the listing site it was found on.
-  const vk=n=>String(n||'').toLowerCase().replace(/[’']/g,'').replace(/&/g,'and').replace(/^the\s+|,\s*the$/g,'').replace(/[^a-z0-9]/g,'');
-  const ak=a=>{const m=/^\s*(\d+)[^,]*,.*?(\d{5})/.exec(a||'');return m?m[1]+'|'+m[2]:''};
+  const vk=vkey;
+  const ak=akey;
   const byName=new Map(),byAddr=new Map();sites.forEach(r=>{const w=(r['Website']||'').trim();if(!/^https?:\/\//.test(w))return;byName.set(vk(r['Venue']),w);const k=ak(r['Address']);if(k&&!byAddr.has(k))byAddr.set(k,w)});
   const siteOf=(v,a)=>byName.get(vk(v))||byAddr.get(ak(a))||'';
   // A venue's lineup in the Master List replaces scraped rows for that venue on that day.
@@ -430,7 +493,13 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
     return {n:r['Name'],v:r['Venue'],a:r['Full Address'],c:cityOf(r['Full Address']),d,w:siteOf(r['Venue'],r['Full Address']),t:pd(d),k:d.slice(0,10)}})
     .filter(e=>{const id=(e.n+'|'+e.v+'|'+e.d).toLowerCase();if(seen.has(id)||e.t<now)return false;seen.add(id);return true})
     .sort((a,b)=>a.t-b.t||a.v.localeCompare(b.v));
-  EV.forEach((e,i)=>{e.i=i});applyPicks(picks);if(ADMIN)applyPending();
+  EV.forEach((e,i)=>{e.i=i;e.id=(e.n+'|'+e.v+'|'+e.d).toLowerCase()});applyPicks(picks);if(ADMIN)applyPending();
+  // Forget saved shows that have passed.
+  {const live=new Set(EV.map(e=>e.id));[...SAVED].forEach(id=>{if(!live.has(id))SAVED.delete(id)});saveSaved()}
+  {const byName=new Map(),byAddr=new Map(),sum=new Map();
+   geo.forEach(r=>{const la=parseFloat(r['Lat']),ln=parseFloat(r['Lng']);if(!(la&&ln))return;const p=[la,ln];byName.set(vkey(r['Venue']),p);const k=akey(r['Address']);if(k&&!byAddr.has(k))byAddr.set(k,p);
+     const c=cityOf(r['Address']).toLowerCase();if(c){const s=sum.get(c)||[0,0,0];s[0]+=la;s[1]+=ln;s[2]++;sum.set(c,s)}});
+   const byCity=new Map([...sum].map(([c,s])=>[c,[s[0]/s[2],s[1]/s[2]]]));GEO={byName,byAddr,byCity}}
   if(last){const L=new Date(last);$('#updated').textContent=`Updated ${DOW[L.getDay()]}, ${MON[L.getMonth()]} ${L.getDate()}. New shows are added every Friday after review.`}
   const ga=gr.map(r=>({n:(r['Event Name']||'').split(' - ')[0],v:r['Venue'],a:r['Full Address'],day:r['Day of Week'],o:+r['Day Order']||0,t:r['Time'],k:r['Category'],u:r['Event Link']}));
   const hh=hr.map(r=>({v:r['Venue'],a:r['Full Address'],w:r['When'],t:r['Deal'],u:r['Link']}));
@@ -440,6 +509,12 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
   $('#sCities').textContent=cities.length;
   $('#city').innerHTML='<option value="">All towns</option>'+cities.map(c=>`<option>${esc(c)}</option>`).join('');
   render();renderPicks();
+  // A shared link (?show=<id>) opens that show's day and highlights it.
+  {const q=new URLSearchParams(location.search),id=q.get('show');
+   if(id){const e=EV.find(x=>x.id===id.toLowerCase());
+    if(e){day=e.k;render();setTimeout(()=>{const r=document.getElementById('ev'+e.i);if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),3000)}},50);track('shared-link-open',{act:e.n})}
+    else toast('That show has already happened. Here\u2019s what\u2019s coming up.');
+    q.delete('show');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}
   G=ga;renderGames();
   $('#hh').innerHTML=hh.map(h=>`<div class="h"><div class="when">${esc(h.w)}</div><b>${esc(h.v)}</b><p>${esc(h.t)}</p><p>${esc(h.a)}</p>${h.u?`<a href="${esc(h.u)}" target="_blank" rel="noopener">Source</a>`:''}</div>`).join('');
 }).catch(()=>{$('#musicSub').textContent='Could not load events right now. Check your connection and try again.'});
