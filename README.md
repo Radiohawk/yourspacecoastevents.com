@@ -100,7 +100,8 @@ the Master Event List sheet, which checks the key and writes to the Picks tab. T
 lives only in that script and on Gary's devices; `?admin=off` turns admin mode off.
 
 **Venue websites.** Each show's "Website" button opens the venue's own site from
-`data/venue-sites.csv` (Venue, Address, Website); it never links to the listing site
+the sheet's "Venues" tab (published, gid 12333776; columns Venue, Address, Website),
+with `data/venue-sites.csv` as a backup copy (the sheet wins); it never links to the listing site
 the show was scraped from. Matching is by venue name, then by street number + ZIP.
-A Facebook link shows as "Facebook". A venue with no row shows only "Map" — add a
-row when a new venue appears in the weekly review.
+A Facebook link shows as "Facebook". A venue with no row shows only "Map" — the Thursday
+scheduled task adds rows to the Venues tab for new venues.
