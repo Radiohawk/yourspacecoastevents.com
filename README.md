@@ -125,3 +125,7 @@ elsewhere) and ⤴ (phone share sheet; link is `/?show=<id>`, which opens that s
 "📍 Near me" sorts each day by distance using `data/venue-geo.csv` (Lat/Lng per
 venue; Precision "town" means only the town centre was found). Unknown venues use
 their town's average position.
+
+## Cancelled shows
+
+If a band or venue says a listed show is off, add a line to `data/cancelled.csv` (Act, Venue, Date as YYYY-MM-DD, Note). The site hides that show even if a source it scrapes still lists it.
