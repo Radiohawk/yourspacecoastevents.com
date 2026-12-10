@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Approve event · Your Space Coast Events</title>
+<link rel="icon" href="favicon.png">
+<meta name="theme-color" content="#081b45">
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#081b45;color:#0f1f3d;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+  .card{background:#fff;border-radius:20px;max-width:440px;width:100%;padding:28px 24px;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center}
+  img{width:64px;height:64px;border-radius:14px}
+  h1{font-size:24px;margin:14px 0 6px}
+  .what{font-size:18px;line-height:1.45;margin:10px 0 18px}
+  .what b{display:block;font-size:20px}
+  .muted{color:#5b6680;font-size:15px;line-height:1.5}
+  button,a.btn{display:inline-block;margin-top:16px;border:0;border-radius:999px;padding:13px 26px;font-size:17px;font-weight:700;cursor:pointer;text-decoration:none}
+  .go{background:#f26b21;color:#fff}
+  .ghost{background:#eef1f7;color:#0f1f3d}
+  .err{color:#b42318}
+</style>
+</head>
+<body>
+<main class="card">
+  <img src="apple-touch-icon.png" alt="">
+  <h1 id="h">Working…</h1>
+  <div class="what" id="what"></div>
+  <p class="muted" id="msg"></p>
+  <div id="btns"></div>
+</main>
+<script>
+// Approve / undo a form submission from the "New event" email.
+// The link carries the row and a signature made by the Apps Script, which checks it.
+const API='https://script.google.com/macros/s/AKfycbznwFcXK9i3KkPXX8ZBsndT5E43a7ePMKB8b4QRDQ4OpEu-1-McxlBKVtl4RoGd4TK6/exec';
+const q=new URLSearchParams(location.search),r=q.get('r'),s=q.get('s');
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function run(action){
+  $('h').textContent=action==='approve'?'Approving…':'Undoing…';$('btns').innerHTML='';$('msg').textContent='';
+  let j;
+  try{j=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,r,s})})).json()}
+  catch(e){j={ok:false,error:'Could not reach the approval service. Check your connection and try again.'}}
+  if(!j.ok){$('h').textContent='Not approved';$('what').innerHTML='';$('msg').innerHTML='<span class="err">'+esc(j.error||'Something went wrong.')+'</span>';
+    $('btns').innerHTML='<button class="ghost" id="again">Try again</button>';$('again').onclick=()=>run(action);return}
+  $('what').innerHTML='<b>'+esc(j.name)+'</b>'+esc(j.venue)+'<br>'+esc(j.date)+(j.start?' · '+esc(j.start):'');
+  if(j.approved){$('h').textContent='✓ Approved';$('msg').textContent='It will be on yourspacecoastevents.com within about 5 minutes.';
+    $('btns').innerHTML='<button class="ghost" id="u">Undo</button>';$('u').onclick=()=>run('undo')}
+  else{$('h').textContent='Approval removed';$('msg').textContent='It is not approved and will not show on the site (or will leave it within about 5 minutes).';
+    $('btns').innerHTML='<button class="go" id="a">Approve</button>';$('a').onclick=()=>run('approve')}
+}
+if(!r||!s){$('h').textContent='Link not valid';$('msg').textContent='Open this page from the Approve button in a "New event" email.'}
+else run(q.get('a')==='undo'?'undo':'approve');
+</script>
+</body>
+</html>

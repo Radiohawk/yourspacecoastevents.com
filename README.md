@@ -105,3 +105,10 @@ with `data/venue-sites.csv` as a backup copy (the sheet wins); it never links to
 the show was scraped from. Matching is by venue name, then by street number + ZIP.
 A Facebook link shows as "Facebook". A venue with no row shows only "Map" — the Thursday
 scheduled task adds rows to the Venues tab for new venues.
+
+**New-event emails with an Approve button.** When someone submits the form, the
+"Pick to Click API" Apps Script (trigger: on form submit) emails Gary the details
+with an Approve button. The button opens `approve.html?r=<row>&s=<signature>`, which
+POSTs to the script; the script checks the signature (row + submission timestamp,
+signed with the private key) and ticks Approved in the Submissions tab (column G).
+`approve.html` holds no secrets and is noindex.
