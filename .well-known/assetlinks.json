@@ -1,11 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.yourspacecoastevents.com",
       "sha256_cert_fingerprints": [
-        "35:E2:EA:C9:74:1A:B9:04:0D:16:B3:F6:FF:D0:6B:2F:E0:BC:CE:73:C6:8C:E8:6B:77:BD:B2:8E:A9:41:2D:07"
+        "35:E2:EA:C9:74:1A:B9:04:0D:16:B3:F6:FF:D0:6B:2F:E0:BC:CE:73:C6:8C:E8:6B:77:BD:B2:8E:A9:41:2D:07",
+        "F3:9B:A2:AA:A3:17:AE:9F:A1:A0:57:88:CA:D3:5D:A8:F9:56:56:70:BA:B7:AF:83:F3:76:6F:36:B7:52:DF:25"
       ]
     }
   }
