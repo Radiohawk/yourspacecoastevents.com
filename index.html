@@ -321,7 +321,7 @@ function render(){
   const vis=day?groups:groups.slice(0,shown);
   $('#list').innerHTML=vis.length?vis.map(g=>{const d=pd(g.k);
     return `<div class="day"><h3>${g.k===todayKey?'Tonight':DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()} <span>${g.items.length} show${g.items.length>1?'s':''}</span></h3>`+
-    g.items.map(e=>`<div class="row${e.p?' picked':''}" id="ev${e.i}"><time>${t12(e.t)}</time><div><div class="act">${e.p?'<span class="ptag">🎯 Pick to Click</span>':''}${esc(e.n)}</div><div class="where"><b>${esc(e.v)}</b>${e.c?' · '+esc(e.c):''}</div>${e.p&&e.why?`<div class="why">${esc(e.why)}</div>`:''}</div><div class="go">${ADMIN?`<button class="pkbtn${e.p?' on':''}" type="button" data-i="${e.i}">${e.p?(e.weekly?'🎯 Weekly pick':'✓ Picked'):'🎯 Pick'}</button>`:''}<a href="${esc(maps(e.v,e.a))}" target="_blank" rel="noopener">Map</a>${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">Details</a>`:''}</div></div>`).join('')+'</div>'}).join('')
+    g.items.map(e=>`<div class="row${e.p?' picked':''}" id="ev${e.i}"><time>${t12(e.t)}</time><div><div class="act">${e.p?'<span class="ptag">🎯 Pick to Click</span>':''}${esc(e.n)}</div><div class="where"><b>${esc(e.v)}</b>${e.c?' · '+esc(e.c):''}</div>${e.p&&e.why?`<div class="why">${esc(e.why)}</div>`:''}</div><div class="go">${ADMIN?`<button class="pkbtn${e.p?' on':''}" type="button" data-i="${e.i}">${e.p?(e.weekly?'🎯 Weekly pick':'✓ Picked'):'🎯 Pick'}</button>`:''}<a href="${esc(maps(e.v,e.a))}" target="_blank" rel="noopener">Map</a>${e.w?`<a href="${esc(e.w)}" target="_blank" rel="noopener" data-umami-event="venue-site-click">${/facebook\.com/i.test(e.w)?'Facebook':'Website'}</a>`:''}</div></div>`).join('')+'</div>'}).join('')
     :'<p class="empty">No shows match that. Try another town or clear the search.</p>';
   $('#more').hidden=!!day||groups.length<=shown;
   $('#musicSub').textContent=`${list.length} show${list.length===1?'':'s'}${day?' on this day':' coming up'}${$('#city').value?' in '+$('#city').value:''}.`;
@@ -412,7 +412,12 @@ function applyPicks(rows){rows.forEach((r,ri)=>{
     if(!(n.includes(a)||a.includes(n)&&n.length>=4))return;
     if(v&&!(ev.includes(v)||v.includes(ev)))return;
     e.p=true;e.pr=ri;e.weekly=k.startsWith('dow:');e.why=(r['Why we like it (optional)']||r['Why']||'').trim()})})}
-Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv'),get(MASTER).catch(()=>[]),get(PICKS).catch(()=>[])]).then(([scraped,gr,hr,master,picks])=>{
+Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv'),get(MASTER).catch(()=>[]),get(PICKS).catch(()=>[]),get('data/venue-sites.csv').catch(()=>[])]).then(([scraped,gr,hr,master,picks,sites])=>{
+  // Each show links to its venue's own website (data/venue-sites.csv), never to the listing site it was found on.
+  const vk=n=>String(n||'').toLowerCase().replace(/[’']/g,'').replace(/&/g,'and').replace(/^the\s+|,\s*the$/g,'').replace(/[^a-z0-9]/g,'');
+  const ak=a=>{const m=/^\s*(\d+)[^,]*,.*?(\d{5})/.exec(a||'');return m?m[1]+'|'+m[2]:''};
+  const byName=new Map(),byAddr=new Map();sites.forEach(r=>{const w=(r['Website']||'').trim();if(!/^https?:\/\//.test(w))return;byName.set(vk(r['Venue']),w);const k=ak(r['Address']);if(k&&!byAddr.has(k))byAddr.set(k,w)});
+  const siteOf=(v,a)=>byName.get(vk(v))||byAddr.get(ak(a))||'';
   // A venue's lineup in the Master List replaces scraped rows for that venue on that day.
   const vd=r=>(r['Venue']||'').toLowerCase().replace(/&/g,'and').replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'')+'|'+(r['Event Date']||'').slice(0,10);
   const mst=master.filter(r=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r['Event Date']||''));const own=new Set(mst.map(vd));
@@ -420,7 +425,7 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
   const now=new Date();now.setHours(0,0,0,0);const seen=new Set();let last='';
   EV=raw.filter(r=>r['Name']&&r['Event Date']&&String(r['Approved']).toLowerCase()!=='false').map(r=>{
     const d=r['Event Date'].slice(0,16);if((r['Scraped At']||'')>last)last=r['Scraped At'];
-    return {n:r['Name'],v:r['Venue'],a:r['Full Address'],c:cityOf(r['Full Address']),d,u:r['Source URL']||r['Event Link']||'',t:pd(d),k:d.slice(0,10)}})
+    return {n:r['Name'],v:r['Venue'],a:r['Full Address'],c:cityOf(r['Full Address']),d,w:siteOf(r['Venue'],r['Full Address']),t:pd(d),k:d.slice(0,10)}})
     .filter(e=>{const id=(e.n+'|'+e.v+'|'+e.d).toLowerCase();if(seen.has(id)||e.t<now)return false;seen.add(id);return true})
     .sort((a,b)=>a.t-b.t||a.v.localeCompare(b.v));
   EV.forEach((e,i)=>{e.i=i});applyPicks(picks);if(ADMIN)applyPending();

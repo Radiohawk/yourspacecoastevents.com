@@ -98,3 +98,9 @@ Published tabs are published to the web. Clicks are counted in Umami as "pick-cl
 remove a pick. The button calls the "Pick to Click API" Google Apps Script bound to
 the Master Event List sheet, which checks the key and writes to the Picks tab. The key
 lives only in that script and on Gary's devices; `?admin=off` turns admin mode off.
+
+**Venue websites.** Each show's "Website" button opens the venue's own site from
+`data/venue-sites.csv` (Venue, Address, Website); it never links to the listing site
+the show was scraped from. Matching is by venue name, then by street number + ZIP.
+A Facebook link shows as "Facebook". A venue with no row shows only "Map" — add a
+row when a new venue appears in the weekly review.
