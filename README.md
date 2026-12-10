@@ -92,3 +92,9 @@ plays twice that day) and "Why we like it" (a short line shown with the pick).
 Matching shows get a "Pick to Click" badge and highlight in the listings, and the
 next six picks appear at the top of the Live music section. Only the Picks and
 Published tabs are published to the web. Clicks are counted in Umami as "pick-click".
+
+**Pick buttons (admin mode).** Open the site once with `?admin=<key>` on a device
+(Gary has the link) to show a "🎯 Pick" button on every show there; tap to add or
+remove a pick. The button calls the "Pick to Click API" Google Apps Script bound to
+the Master Event List sheet, which checks the key and writes to the Picks tab. The key
+lives only in that script and on Gary's devices; `?admin=off` turns admin mode off.
