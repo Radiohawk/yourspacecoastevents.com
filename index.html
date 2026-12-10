@@ -327,7 +327,8 @@ $('#city').addEventListener('change',()=>{shown=7;day='';render()});
 $('#more').addEventListener('click',()=>{shown+=7;render()});
 // "Pick to Click": shows Gary marks in the Google Sheet's Picks tab.
 function renderPicks(){
-  const up=EV.filter(e=>e.p).slice(0,6);
+  // One card per Picks row: a weekly pick shows only its next date.
+  const seenRow=new Set(),up=EV.filter(e=>e.p&&!seenRow.has(e.pr)&&seenRow.add(e.pr)).slice(0,6);
   $('#picks').hidden=!up.length;
   if(!up.length)return;
   $('#picks').innerHTML=`<h3>🎯 Pick to Click</h3><p>Our favorite shows coming up. Don't miss these.</p><div class="pkgrid">`+
@@ -367,20 +368,22 @@ const MASTER='https://docs.google.com/spreadsheets/d/e/2PACX-1vQCF-jf9WsokY9cj0N
 // Same sheet, "Picks" tab (Date, Act, Venue (optional), Why we like it (optional)): shows to highlight.
 const PICKS='https://docs.google.com/spreadsheets/d/e/2PACX-1vQCF-jf9WsokY9cj0NeTgMhD28Ih7kwvl-FEa05_d-urgWFbgXlNDLMZSveg9xOMwVhkgPH1OynIHNh/pub?gid=733404234&single=true&output=csv';
 const loose=s=>String(s||'').toLowerCase().replace(/&/g,'and').replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
-// Accepts 12/12/2026, 12/12/26, 12/12 (next one coming), 2026-12-12 or "Dec 12".
+// Accepts 12/12/2026, 12/12/26, 12/12 (next one coming), 2026-12-12, "Dec 12", or weekly: "Every Thursday".
 function pickDay(v){v=String(v||'').trim();let y,m,d,x;const now=new Date();
+  // Weekly picks: "Every Thursday", "Thursdays", "Thu".
+  if((x=/^(?:every\s+)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*?s?$/i.exec(v)))return 'dow:'+DOW.findIndex(n=>n.slice(0,3).toLowerCase()===x[1].toLowerCase());
   if((x=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v)))[y,m,d]=[+x[1],+x[2],+x[3]];
   else if((x=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/.exec(v))){m=+x[1];d=+x[2];y=x[3]?(+x[3]<100?2000+ +x[3]:+x[3]):0}
   else if((x=/^([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?/i.exec(v))){m=MON.findIndex(n=>n.toLowerCase()===x[1].toLowerCase())+1;d=+x[2];y=x[3]?+x[3]:0}
   if(!m||!d)return '';
   if(!y){y=now.getFullYear();if(new Date(y,m-1,d)<new Date(now.getFullYear(),now.getMonth(),now.getDate()-1))y++}
   return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
-function applyPicks(rows){rows.forEach(r=>{
+function applyPicks(rows){rows.forEach((r,ri)=>{
   const k=pickDay(r['Date']),a=loose(r['Act']),v=loose(r['Venue (optional)']||r['Venue']);if(!k||a.length<3)return;
-  EV.forEach(e=>{if(e.k!==k)return;const n=loose(e.n),ev=loose(e.v);
+  EV.forEach(e=>{if(k.startsWith('dow:')?e.t.getDay()!==+k.slice(4):e.k!==k)return;const n=loose(e.n),ev=loose(e.v);
     if(!(n.includes(a)||a.includes(n)&&n.length>=4))return;
     if(v&&!(ev.includes(v)||v.includes(ev)))return;
-    e.p=true;e.why=(r['Why we like it (optional)']||r['Why']||'').trim()})})}
+    e.p=true;e.pr=ri;e.why=(r['Why we like it (optional)']||r['Why']||'').trim()})})}
 Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get('data/happy-hours.csv'),get(MASTER).catch(()=>[]),get(PICKS).catch(()=>[])]).then(([scraped,gr,hr,master,picks])=>{
   // A venue's lineup in the Master List replaces scraped rows for that venue on that day.
   const vd=r=>(r['Venue']||'').toLowerCase().replace(/&/g,'and').replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'')+'|'+(r['Event Date']||'').slice(0,10);

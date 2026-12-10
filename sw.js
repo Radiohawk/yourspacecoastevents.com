@@ -6,7 +6,7 @@
 //   the last copy is only used when the phone is offline.
 // - Bump VERSION whenever index.html or the assets change, so phones pick up
 //   the new version on their next visit.
-const VERSION="v9-2026-12-10";
+const VERSION="v10-2026-12-10";
 const SHELL = `shell-${VERSION}`;
 const DATA = "data";
 

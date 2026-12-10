@@ -86,7 +86,7 @@ Google refreshes the published CSV within about 5 minutes of a change.
 
 ## Pick to Click (featured shows)
 
-Add a row to the **Picks** tab of the Master Event List sheet: Date (e.g. 12/12),
+Add a row to the **Picks** tab of the Master Event List sheet: Date (e.g. 12/12, or "Every Thursday" for a weekly show),
 Act (as it appears on the site), and optionally Venue (to pick one show when a band
 plays twice that day) and "Why we like it" (a short line shown with the pick).
 Matching shows get a "Pick to Click" badge and highlight in the listings, and the
