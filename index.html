@@ -468,12 +468,15 @@ const APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacit
 const NP=APP?window.Capacitor.Plugins:null;
 const ORIGIN=APP?'https://yourspacecoastevents.com':location.origin;
 // Every list is also kept on the device, so the guide still opens with no signal.
+const tfetch=(url,ms)=>{const ac=window.AbortController?new AbortController():null;let tm;
+  const t=new Promise((_,rej)=>{tm=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}rej(new Error('timeout '+url))},ms)});
+  const f=fetch(url,{cache:'no-cache',signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok)throw new Error(r.status+' '+url);return r.text()});
+  return Promise.race([f,t]).finally(()=>clearTimeout(tm))};
+// Give up on a slow source after 10 seconds and use the copy kept on the device (or, in the app, the copy built into it).
 const get=u=>{const abs=/^https?:/i.test(u)?u:(APP?ORIGIN+'/'+u:u);
-  // Give up on a slow source after 10 seconds and use the copy kept on the device instead.
-  const ac=window.AbortController?new AbortController():null;const tm=ac?setTimeout(()=>ac.abort(),10000):0;
-  return fetch(abs,{cache:'no-cache',signal:ac?ac.signal:undefined}).then(r=>{clearTimeout(tm);if(!r.ok)throw r.status;return r.text()})
+  return tfetch(abs,10000)
     .then(t=>{try{localStorage.setItem('csv:'+u,t)}catch(e){}return t})
-    .catch(err=>{let t=null;try{t=localStorage.getItem('csv:'+u)}catch(e){}if(t)return t;if(APP&&abs!==u)return fetch(u).then(r=>r.text());throw err})
+    .catch(err=>{let t=null;try{t=localStorage.getItem('csv:'+u)}catch(e){}if(t)return t;if(APP&&abs!==u)return tfetch(u,5000);throw err})
     .then(parseCSV)};
 const cityOf=a=>{const m=/,\s*([^,]+),\s*FL\b/i.exec(a||'');return m?m[1].trim():''};
 // Master Event List (Google Sheet, "Published" tab): approved form submissions + events added by hand.
