@@ -543,7 +543,7 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
     q.delete('show');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}
   G=ga;renderGames();
   $('#hh').innerHTML=hh.map(h=>`<div class="h"><div class="when">${esc(h.w)}</div><b>${esc(h.v)}</b><p>${esc(h.t)}</p><p>${esc(h.a)}</p>${h.u?`<a href="${esc(h.u)}" target="_blank" rel="noopener">Source</a>`:''}</div>`).join('');
-}).catch(()=>{$('#musicSub').textContent='Could not load events right now. Check your connection and try again.'});
+}).catch(err=>{$('#musicSub').textContent='Could not load events right now. Check your connection and try again.'+(APP?' ['+String(err&&(err.message||err))+(err&&err.stack?' | '+String(err.stack).split('\n')[0]:'')+']':'');console.error('load failed',err)});
 }
 </script>
 <script>
