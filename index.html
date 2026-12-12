@@ -469,7 +469,9 @@ const NP=APP?window.Capacitor.Plugins:null;
 const ORIGIN=APP?'https://yourspacecoastevents.com':location.origin;
 // Every list is also kept on the device, so the guide still opens with no signal.
 const get=u=>{const abs=/^https?:/i.test(u)?u:(APP?ORIGIN+'/'+u:u);
-  return fetch(abs,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.text()})
+  // Give up on a slow source after 10 seconds and use the copy kept on the device instead.
+  const ac=window.AbortController?new AbortController():null;const tm=ac?setTimeout(()=>ac.abort(),10000):0;
+  return fetch(abs,{cache:'no-cache',signal:ac?ac.signal:undefined}).then(r=>{clearTimeout(tm);if(!r.ok)throw r.status;return r.text()})
     .then(t=>{try{localStorage.setItem('csv:'+u,t)}catch(e){}return t})
     .catch(err=>{let t=null;try{t=localStorage.getItem('csv:'+u)}catch(e){}if(t)return t;if(APP&&abs!==u)return fetch(u).then(r=>r.text());throw err})
     .then(parseCSV)};
@@ -547,7 +549,9 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
 <script>
 {
 // Installable web app: offline support + "Get the app" button.
-if(!APP&&'serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+const IN_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+if(IN_APP){const b=document.getElementById('installBtn');if(b)b.style.display='none'}
+if(!IN_APP&&'serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
 const btn=document.getElementById('installBtn'),sheet=document.getElementById('iosSheet');
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ua=navigator.userAgent||'';
