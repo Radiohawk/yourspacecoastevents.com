@@ -365,7 +365,7 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
 const track=(n,d)=>{if(window.umami&&umami.track)umami.track(n,d)};
 const pad=n=>String(n).padStart(2,'0');
 const icsDate=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-const showUrl=e=>`${location.origin}/?show=${encodeURIComponent(e.id)}#music`;
+const showUrl=e=>`${ORIGIN}/?show=${encodeURIComponent(e.id)}#music`;
 function addToCalendar(e){
   const end=new Date(e.t.getTime()+3*3600e3),title=`${e.n} at ${e.v}`,where=e.a||e.v,details=`Found on Your Space Coast Events: ${showUrl(e)}`;
   if(/Android/i.test(navigator.userAgent)){
@@ -376,20 +376,31 @@ function addToCalendar(e){
     'UID:'+encodeURIComponent(e.id)+'@yourspacecoastevents.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
     'DTSTART;TZID=America/New_York:'+icsDate(e.t),'DTEND;TZID=America/New_York:'+icsDate(end),
     'SUMMARY:'+x(title),'LOCATION:'+x(where),'DESCRIPTION:'+x(details),'URL:'+showUrl(e),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  if(APP&&NP.Filesystem&&NP.Share){NP.Filesystem.writeFile({path:'show.ics',data:ics,directory:'CACHE',encoding:'utf8'})
+    .then(f=>NP.Share.share({title:'Add to Calendar',files:[f.uri]})).catch(()=>{});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
   a.download=(e.n+' '+e.k).replace(/[^\w ]+/g,'').trim().replace(/\s+/g,'-')+'.ics';document.body.appendChild(a);a.click();a.remove();
 }
 async function shareShow(e){
   const d=e.t,when=`${e.k===todayKey?'Tonight':DOW[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate()} at ${t12(d).replace(/<[^>]+>/g,'')}`;
   const data={title:e.n,text:`${e.n} at ${e.v}${e.c?', '+e.c:''}. ${when}.`,url:showUrl(e)};
+  if(APP&&NP.Share){try{await NP.Share.share(data)}catch(err){}return}
   try{if(navigator.share){await navigator.share(data);return}}catch(err){if(err&&err.name==='AbortError')return}
   try{await navigator.clipboard.writeText(data.text+' '+data.url);toast('Link copied')}catch(err){prompt('Copy this link:',data.url)}
 }
+// In the app, a saved show gets a reminder on the phone 2 hours before it starts.
+const nid=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%2147483000+1};
+async function remindShow(e,on){const L=NP&&NP.LocalNotifications;if(!L)return;const id=nid(e.id);
+  try{if(!on){await L.cancel({notifications:[{id}]});return}
+    const at=new Date(e.t.getTime()-2*3600e3);if(at<=new Date())return;
+    const p=await L.requestPermissions();if(p.display!=='granted')return;
+    await L.schedule({notifications:[{id,title:`Tonight: ${e.n}`,body:`${e.v}${e.c?', '+e.c:''} at ${t12(e.t).replace(/<[^>]+>/g,'')}`,schedule:{at}}]});
+    toast('We\'ll remind you 2 hours before')}catch(err){}}
 $('#list').addEventListener('click',ev=>{
   const b=ev.target.closest('.ib');if(!b)return;const e=EV.find(x=>x.i==b.dataset.i);if(!e)return;
   if(b.classList.contains('sv')){const on=!SAVED.has(e.id);on?SAVED.add(e.id):SAVED.delete(e.id);saveSaved();track(on?'save-show':'unsave-show',{act:e.n});
     if(day==='saved'&&!on){render()}else{b.classList.toggle('on',on);b.textContent=on?'♥':'♡';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Remove from':'Save to')+' My shows');renderDays()}
-    if(on)toast('Saved to My shows')}
+    if(on)toast('Saved to My shows');if(APP)remindShow(e,on)}
   else if(b.classList.contains('cal')){addToCalendar(e);track('add-calendar',{act:e.n})}
   else if(b.classList.contains('sh')){shareShow(e);track('share-show',{act:e.n})}
 });
@@ -452,7 +463,16 @@ const parseCSV=txt=>{const rows=[];let row=[],f='',q=false;
   row.push(f);if(row.some(x=>x!==''))rows.push(row);
   const h=(rows.shift()||[]).map(x=>x.replace(/^﻿/,'').trim());
   return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))};
-const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(parseCSV);
+// Inside the iPhone/Android app shell (Capacitor) the page runs from the phone, so data comes from the live site.
+const APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const NP=APP?window.Capacitor.Plugins:null;
+const ORIGIN=APP?'https://yourspacecoastevents.com':location.origin;
+// Every list is also kept on the device, so the guide still opens with no signal.
+const get=u=>{const abs=/^https?:/i.test(u)?u:(APP?ORIGIN+'/'+u:u);
+  return fetch(abs,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.text()})
+    .then(t=>{try{localStorage.setItem('csv:'+u,t)}catch(e){}return t})
+    .catch(err=>{let t=null;try{t=localStorage.getItem('csv:'+u)}catch(e){}if(t)return t;if(APP&&abs!==u)return fetch(u).then(r=>r.text());throw err})
+    .then(parseCSV)};
 const cityOf=a=>{const m=/,\s*([^,]+),\s*FL\b/i.exec(a||'');return m?m[1].trim():''};
 // Master Event List (Google Sheet, "Published" tab): approved form submissions + events added by hand.
 const MASTER='https://docs.google.com/spreadsheets/d/e/2PACX-1vQCF-jf9WsokY9cj0NeTgMhD28Ih7kwvl-FEa05_d-urgWFbgXlNDLMZSveg9xOMwVhkgPH1OynIHNh/pub?gid=388279428&single=true&output=csv';
@@ -527,7 +547,7 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
 <script>
 {
 // Installable web app: offline support + "Get the app" button.
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+if(!APP&&'serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
 const btn=document.getElementById('installBtn'),sheet=document.getElementById('iosSheet');
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ua=navigator.userAgent||'';
