@@ -556,6 +556,9 @@ const btn=document.getElementById('installBtn'),sheet=document.getElementById('i
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ua=navigator.userAgent||'';
 const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/i.test(ua);
+// Android phones get the real Google Play app.
+const PLAY='https://play.google.com/store/apps/details?id=com.yourspacecoastevents.com&referrer=utm_source%3Dwebsite';
 let deferred=null;
 // Anonymous counts in Umami (no cookies). Waits for the Umami script to load.
 const track=(name,data)=>{let n=0;const go=()=>{if(window.umami&&umami.track){umami.track(name,data)}else if(n++<40){setTimeout(go,250)}};go()};
@@ -563,10 +566,11 @@ const fromApp=standalone||/[?&]source=app\b/.test(location.search);
 if(fromApp)track('app-open',{platform:isIOS?'iPhone':(/Android/i.test(ua)?'Android':'Other')});
 if(!standalone){
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false});
-  if(isIOS)btn.hidden=false;
+  if(isIOS||isAndroid)btn.hidden=false;
 }
 btn.addEventListener('click',async()=>{
   track('get-app-tap',{platform:isIOS?'iPhone':(/Android/i.test(ua)?'Android':'Other')});
+  if(isAndroid){track('play-store-tap');location.href=PLAY;return}
   if(deferred){deferred.prompt();try{const c=await deferred.userChoice;track(c&&c.outcome==='accepted'?'install-accepted':'install-dismissed')}catch(e){}deferred=null;btn.hidden=true;return}
   if(isIOS){sheet.hidden=false;track('iphone-steps-shown');document.getElementById('iosClose').focus()}
 });
