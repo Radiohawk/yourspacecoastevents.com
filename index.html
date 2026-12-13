@@ -293,7 +293,7 @@ footer img{width:64px;height:64px;border-radius:12px;background:#fff;padding:3px
 </div></footer>
 
 <script>
-{
+(()=>{
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -546,11 +546,10 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
     q.delete('show');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}
   G=ga;renderGames();
   $('#hh').innerHTML=hh.map(h=>`<div class="h"><div class="when">${esc(h.w)}</div><b>${esc(h.v)}</b><p>${esc(h.t)}</p><p>${esc(h.a)}</p>${h.u?`<a href="${esc(h.u)}" target="_blank" rel="noopener">Source</a>`:''}</div>`).join('');
-}).catch(err=>{$('#musicSub').textContent='Could not load events right now. Check your connection and try again.'+(APP?' ['+String(err&&(err.message||err))+(err&&err.stack?' | '+String(err.stack).split('\n')[0]:'')+']':'');console.error('load failed',err)});
-}
+}).catch(err=>{$('#musicSub').textContent='Could not load events right now. Check your connection and try again.'+(APP?' ['+String(err&&(err.message||err))+(err&&err.stack?' | '+String(err.stack).split('\n')[0]:'')+']':'');console.error('load failed',err)});})();
 </script>
 <script>
-{
+(()=>{
 // Installable web app: offline support + "Get the app" button.
 const IN_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(IN_APP){const b=document.getElementById('installBtn');if(b)b.style.display='none'}
@@ -580,8 +579,7 @@ btn.addEventListener('click',async()=>{
 document.getElementById('iosClose').addEventListener('click',()=>{sheet.hidden=true;btn.focus()});
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)sheet.hidden=true});
-window.addEventListener('appinstalled',()=>{btn.hidden=true;track('app-installed')});
-}
+window.addEventListener('appinstalled',()=>{btn.hidden=true;track('app-installed')});})();
 </script>
 <script>
 // Scrolling "Featured" banner. Edit data/promos.csv to change it (see README).
