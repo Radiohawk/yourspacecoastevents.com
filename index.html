@@ -25,7 +25,10 @@
    COLOUR brand blue #0047e6 dominant, deep night #081b45 support, rocket orange #ff7a1a accent; white ground
    TYPE Fraunces 800 (echoes the logo's serif) + Manrope
    LAYOUT nav; picture band ~30% with title + live counts in its sky; then the list; phone stacks title, picture, filters, list */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06142f);--ink:light-dark(#0b1633,#eef3ff);--mute:light-dark(#4c5a78,#a9b6d6);--line:light-dark(#dde4f2,#1c2f5c);--card:light-dark(#f3f6fd,#0b1f47);--blue:light-dark(#0047e6,#5b8cff);--night:#081b45;--orange:#ff7a1a;--ochip:light-dark(#fff0e4,#3a2412)}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#0b1633;--mute:#4c5a78;--line:#dde4f2;--card:#f3f6fd;--blue:#0047e6;--night:#081b45;--orange:#ff7a1a;--ochip:#fff0e4;--when:#b44a00;--games:#0047e6}
+/* Dark colours set with a media query so they also work on iOS before 17.5 */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#06142f;--ink:#eef3ff;--mute:#a9b6d6;--line:#1c2f5c;--card:#0b1f47;--blue:#5b8cff;--ochip:#3a2412;--when:#ffb06b;--games:#0b2a7a}}
+:root[data-theme=dark]{--bg:#06142f;--ink:#eef3ff;--mute:#a9b6d6;--line:#1c2f5c;--card:#0b1f47;--blue:#5b8cff;--ochip:#3a2412;--when:#ffb06b;--games:#0b2a7a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;scroll-behavior:smooth}
@@ -178,7 +181,7 @@ a{color:var(--blue)}
 .pkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .pk{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:var(--ink);background:var(--ochip);border:2px solid var(--orange);border-radius:18px;padding:14px 16px;cursor:pointer}
 .pk:hover{transform:translateY(-1px)}
-.pk .when{font:800 15px Manrope,sans-serif;color:light-dark(#b44a00,#ffb06b);text-transform:uppercase;letter-spacing:.04em}
+.pk .when{font:800 15px Manrope,sans-serif;color:var(--when);text-transform:uppercase;letter-spacing:.04em}
 .pk b{font-size:18px;line-height:1.2}
 .pk span{font-size:14px;color:var(--mute)}
 .pk i{font-size:14px;font-style:normal;margin-top:4px}
@@ -219,7 +222,7 @@ a{color:var(--blue)}
 
 <style>
 .games{background:var(--blue);color:#fff}
-:root:not([data-theme=light]) .games{background:light-dark(var(--blue),#0b2a7a)}
+:root:not([data-theme=light]) .games{background:var(--games)}
 .games .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px}
 .games p{color:#dbe6ff;margin:6px 0 0}
 .games .chip{background:transparent;border-color:#ffffff66;color:#fff}
@@ -241,7 +244,7 @@ a{color:var(--blue)}
 <style>
 .hh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .h{background:var(--ochip);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
-.h .when{font:800 20px/1.15 Fraunces,serif;color:light-dark(#b44a00,#ffb06b)}
+.h .when{font:800 20px/1.15 Fraunces,serif;color:var(--when)}
 .h b{font-size:17px}
 .h p{margin:0;font-size:15px;color:var(--mute)}
 .h a{font-size:14px;font-weight:600;margin-top:auto;padding-top:6px}
