@@ -56,13 +56,14 @@ on Android/Chrome it installs straight away; on iPhone it shows the "Share → A
 
 ## Featured banner (promoted businesses)
 
-The orange "Featured" strip under the menu scrolls through every row in `data/promos.csv`:
+The "Featured venues" logo strip under the menu scrolls through every row in `data/promos.csv`:
 
 | Column | What to put |
 |---|---|
 | Business | Name shown in bold (e.g. `Squid Lips`) |
-| Message | Short line, e.g. `Live music every night + $5 margaritas till 7` |
+| Message | Short caption under the logo, e.g. `Palm Bay · Live music` (keep it under ~28 characters) |
 | Link | Where a tap goes: `https://…`, `mailto:…` or `tel:…` (optional) |
+| Logo | `https://…` address of the venue's logo image. Shown on a white card; if it fails to load, the name shows instead. Leave blank for a text-only card (used for the dashed "Your logo here" card). |
 | Start Date / End Date | `YYYY-MM-DD`. Leave blank for no limit. The promo shows only between these dates. |
 | Active | `Yes` to show, `No` to pause |
 
