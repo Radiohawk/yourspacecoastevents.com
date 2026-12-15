@@ -644,7 +644,7 @@ fetch('data/promos.csv',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{
   const safe=u=>/^(https?:|mailto:|tel:)/i.test(u||'')?u:'';
   const one=items.map(p=>{const u=safe(p.Link),ext=/^https?:/i.test(u),logo=/^https:/i.test(p.Logo||'')?p.Logo:'';
     const name=esc(p.Business||'');
-    const inner=logo?`<img src="${esc(logo)}" alt="${name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))">${p.Message?`<span>${esc(p.Message)}</span>`:''}`:`${name?`<b>${name}</b>`:''}${p.Message?`<span>${esc(p.Message)}</span>`:''}`;
+    const inner=logo?`<img src="${esc(logo)}" alt="${name}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))">${p.Message?`<span>${esc(p.Message)}</span>`:''}`:`${name?`<b>${name}</b>`:''}${p.Message?`<span>${esc(p.Message)}</span>`:''}`;
     const cls=logo?'':' class="cta"';
     return u?`<a${cls} href="${esc(u)}"${ext?' target="_blank" rel="noopener sponsored"':''} data-biz="${name}" title="${name}${p.Message?' · '+esc(p.Message):''}">${inner}</a>`:`<a${cls} tabindex="-1">${inner}</a>`}).join('');
   const hid=one.replace(/<a /g,'<a tabindex="-1" ');
