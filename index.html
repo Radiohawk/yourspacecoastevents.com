@@ -84,6 +84,8 @@ a{color:var(--blue)}
 .sheet .card{background:var(--bg);color:var(--ink);border-radius:22px;padding:22px 22px 18px;max-width:420px;width:100%;box-shadow:0 20px 50px #0008}
 .sheet h3{font-size:24px;margin-bottom:8px}
 .sheet ol{margin:8px 0 16px;padding-left:22px;line-height:1.7}
+.sheet .inapp{margin:4px 0 0;color:var(--mute)}
+.sheet .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-bottom:10px;width:100%}
 .sheet .row2{display:flex;gap:10px;align-items:center}
 .sheet img{width:56px;height:56px;border-radius:14px}
 .sheet .btn{background:var(--blue);color:#fff;width:100%}
@@ -119,7 +121,16 @@ a{color:var(--blue)}
 <div class="promo" id="promo" hidden role="region" aria-label="Featured venues"><div class="tag"><span>Featured</span><span>venues</span></div><div class="view"><div class="track" id="promoTrack"></div></div></div>
 <div class="sheet" id="iosSheet" hidden role="dialog" aria-modal="true" aria-labelledby="iosTitle"><div class="card">
   <div class="row2"><img src="icons/icon-192.png" alt=""><h3 id="iosTitle">Add Space Coast Events to your home screen</h3></div>
-  <ol>
+  <div id="iosInApp" hidden>
+    <p class="inapp">You're viewing this inside <b id="iosAppName">Facebook</b>, which can't add apps to your home screen. Open it in Safari first:</p>
+    <ol>
+      <li>Tap <b>•••</b> (or the compass/share icon) at the top or bottom of the screen.</li>
+      <li>Choose <b>Open in external browser</b> or <b>Open in Safari</b>.</li>
+      <li>In Safari, tap <b>Get app</b> again.</li>
+    </ol>
+    <button class="btn alt" id="iosCopy" type="button">Copy link to paste in Safari</button>
+  </div>
+  <ol id="iosSteps">
     <li>Tap the <b>Share</b> button <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg> in Safari's toolbar.</li>
     <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
     <li>Tap <b>Add</b>. The app icon appears on your home screen.</li>
@@ -623,9 +634,20 @@ btn.addEventListener('click',async()=>{
   track('get-app-tap',{platform:isIOS?'iPhone':(/Android/i.test(ua)?'Android':'Other')});
   if(isAndroid){track('play-store-tap');location.href=PLAY;return}
   if(deferred){deferred.prompt();try{const c=await deferred.userChoice;track(c&&c.outcome==='accepted'?'install-accepted':'install-dismissed')}catch(e){}deferred=null;btn.hidden=true;return}
-  if(isIOS){sheet.hidden=false;track('iphone-steps-shown');document.getElementById('iosClose').focus()}
+  if(isIOS){
+    // Facebook, Instagram and Messenger open links in their own browser, which has no "Add to Home Screen".
+    const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|LinkedInApp|Snapchat|TikTok|musical_ly|Twitter/i.exec(ua);
+    const name=!inApp?'':/Instagram/i.test(inApp[0])?'Instagram':/Messenger/i.test(inApp[0])?'Messenger':/FB/i.test(inApp[0])?'Facebook':'this app';
+    document.getElementById('iosInApp').hidden=!inApp;document.getElementById('iosSteps').hidden=!!inApp;
+    if(inApp)document.getElementById('iosAppName').textContent=name;
+    sheet.hidden=false;track(inApp?'iphone-inapp-steps-shown':'iphone-steps-shown',inApp?{app:name}:undefined);
+    document.getElementById(inApp?'iosCopy':'iosClose').focus()}
 });
 document.getElementById('iosClose').addEventListener('click',()=>{sheet.hidden=true;btn.focus()});
+document.getElementById('iosCopy').addEventListener('click',async e=>{const b=e.currentTarget,url='https://yourspacecoastevents.com/';
+  let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(err){}
+  if(!ok){try{const t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(err){}}
+  b.textContent=ok?'Link copied: open Safari and paste it':url;track('iphone-copy-link')});
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)sheet.hidden=true});
 window.addEventListener('appinstalled',()=>{btn.hidden=true;track('app-installed')});})();
