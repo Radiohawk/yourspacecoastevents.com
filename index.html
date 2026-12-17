@@ -553,7 +553,7 @@ function addEventData(list){
   const ev=list.filter(e=>e.t<=end&&e.v&&e.a).slice(0,80).map(e=>{const[y,mo,d]=e.k.split('-').map(Number);const h=e.t.getHours(),mi=e.t.getMinutes();
     return {'@type':'MusicEvent',name:`${e.n} at ${e.v}`,startDate:e.d+':00'+nyOffset(y,mo,d,h,mi),
       eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
-      location:{'@type':'Place',name:e.v,address:addr(e.a)},performer:{'@type':'PerformingGroup',name:e.n},
+      location:{'@type':'Place',name:e.v,address:addr(e.a)},performer:{'@type':'PerformingGroup',name:e.n},organizer:{'@type':'Organization',name:e.v,url:e.w||undefined},
       description:`${e.n} live at ${e.v}${e.c?' in '+e.c:''}, Florida.`,image:['https://yourspacecoastevents.com/img/og-card.png'],
       url:showUrl(e)}});
   if(!ev.length)return;
