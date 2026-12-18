@@ -268,6 +268,11 @@ a{color:var(--blue)}
 .g{padding:9px 0;border-top:1px solid #ffffff2e}
 .g b{display:block;font-size:16px}
 .g span{font-size:14px;color:#dbe6ff}
+.g .lk,.h .lk{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.h .lk{margin-top:auto;padding-top:8px}
+.g .lk a,.h .lk a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 12px;border-radius:999px;margin:0}
+.g .lk a{background:#ffffff1f;color:#fff}
+.h .lk a{background:var(--card)}
 .tag{display:inline-block;font:800 12px Manrope,sans-serif;padding:2px 8px;border-radius:999px;background:var(--orange);color:#1b0d00;margin-right:6px;vertical-align:1px}
 </style>
 <section class="band games" id="games"><div class="wrap">
@@ -481,12 +486,14 @@ $('#list').addEventListener('click',async ev=>{const b=ev.target.closest('.pkbtn
 $('#heroFind').addEventListener('submit',ev=>{ev.preventDefault();$('#q').value=$('#heroQ').value;day='';render();$('#music').scrollIntoView()});
 
 let G=[],kind='';
+// Trivia, karaoke, bingo and happy hours link to the venue: a map, plus its own website when we know it.
+const links=(v,a,w,kind)=>`<div class="lk"><a href="${esc(maps(v,a))}" target="_blank" rel="noopener" data-umami-event="${kind}-map-click">Map</a>${w?`<a href="${esc(w)}" target="_blank" rel="noopener" data-umami-event="${kind}-venue-site-click">${/facebook\.com/i.test(w)?'Facebook':'Website'}</a>`:''}</div>`;
 function renderGames(){
   const kinds=['',...new Set(G.map(g=>g.k))];
   $('#gkinds').innerHTML=kinds.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${kind===k}">${k?esc(k):'All'}</button>`).join('');
   const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   $('#week').innerHTML=order.map(d=>{const it=G.filter(g=>g.day===d&&(!kind||g.k===kind));if(!it.length)return'';
-    return `<div class="wd"><h3>${d}</h3>`+it.map(g=>`<div class="g"><b><span class="tag">${esc(g.k)}</span>${esc(g.n)}</b><span>${esc(g.t)} · ${esc(g.v)}</span></div>`).join('')+'</div>'}).join('');
+    return `<div class="wd"><h3>${d}</h3>`+it.map(g=>`<div class="g"><b><span class="tag">${esc(g.k)}</span>${esc(g.n)}</b><span>${esc(g.t)} · ${esc(g.v)}</span>${links(g.v,g.a,g.w,'game')}</div>`).join('')+'</div>'}).join('');
 }
 $('#gkinds').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;kind=b.dataset.k;renderGames()});
 
@@ -590,8 +597,10 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
      const c=cityOf(r['Address']).toLowerCase();if(c){const s=sum.get(c)||[0,0,0];s[0]+=la;s[1]+=ln;s[2]++;sum.set(c,s)}});
    const byCity=new Map([...sum].map(([c,s])=>[c,[s[0]/s[2],s[1]/s[2]]]));GEO={byName,byAddr,byCity}}
   if(last){const L=new Date(last);$('#updated').textContent=`Updated ${DOW[L.getDay()]}, ${MON[L.getMonth()]} ${L.getDate()}. New shows are added every Friday after review.`}
-  const ga=gr.map(r=>({n:(r['Event Name']||'').split(' - ')[0],v:r['Venue'],a:r['Full Address'],day:r['Day of Week'],o:+r['Day Order']||0,t:r['Time'],k:r['Category'],u:r['Event Link']}));
-  const hh=hr.map(r=>({v:r['Venue'],a:r['Full Address'],w:r['When'],t:r['Deal'],u:r['Link']}));
+  const LISTING=/321area|brevardlive|destinationbrevard|trivianation|eventbrite|spacecoastlive|sebastiandaily|vibeanddine|facebook\.com\/events/i;
+  const ownSite=(v,a,u)=>siteOf(v,a)||(/^https?:\/\//.test(u||'')&&!LISTING.test(u)?u.trim():'');
+  const ga=gr.map(r=>({n:(r['Event Name']||'').split(' - ')[0],v:r['Venue'],a:r['Full Address'],day:r['Day of Week'],o:+r['Day Order']||0,t:r['Time'],k:r['Category'],u:r['Event Link'],w:ownSite(r['Venue'],r['Full Address'],r['Event Link'])}));
+  const hh=hr.map(r=>({v:r['Venue'],a:r['Full Address'],w:r['When'],t:r['Deal'],u:r['Link'],l:ownSite(r['Venue'],r['Full Address'],r['Link'])}));
   $('#sShows').textContent=EV.length;
   $('#sVenues').textContent=new Set(EV.map(e=>e.v)).size;
   const cities=[...new Set(EV.map(e=>e.c).filter(Boolean))].sort();
@@ -605,7 +614,7 @@ Promise.all([get('data/space_coast_events.csv'),get('data/game-nights.csv'),get(
     else toast('That show has already happened. Here\u2019s what\u2019s coming up.');
     q.delete('show');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}
   G=ga;renderGames();
-  $('#hh').innerHTML=hh.map(h=>`<div class="h"><div class="when">${esc(h.w)}</div><b>${esc(h.v)}</b><p>${esc(h.t)}</p><p>${esc(h.a)}</p>${h.u?`<a href="${esc(h.u)}" target="_blank" rel="noopener">Source</a>`:''}</div>`).join('');
+  $('#hh').innerHTML=hh.map(h=>`<div class="h"><div class="when">${esc(h.w)}</div><b>${esc(h.v)}</b><p>${esc(h.t)}</p><p>${esc(h.a)}</p>${links(h.v,h.a,h.l,'happy-hour')}</div>`).join('');
 }).catch(err=>{$('#musicSub').textContent='Could not load events right now. Check your connection and try again.'+(APP?' ['+String(err&&(err.message||err))+(err&&err.stack?' | '+String(err.stack).split('\n')[0]:'')+']':'');console.error('load failed',err)});})();
 </script>
 <script>
